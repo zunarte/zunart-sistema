@@ -230,18 +230,18 @@ const av=s=>`<div class="av" style="background:${colorOf(s)}">${esc(ini(s))}</di
 
 /* ---------- STATE ---------- */
 const DEF_MSG={
- hoje:'Oi, {responsavel}! Tudo bem? 😊\n\nPassando pra lembrar que a mensalidade do(a) *{aluno}* na Zunart vence *hoje* ({vencimento}).\n💰 Valor: {valor}\n🔑 Pix: {pix}{pixcopia}\n\nSe já pagou, é só mandar o comprovante por aqui. Obrigado! 🎪',
- antes:'Oi, {responsavel}! Tudo bem? 😊\n\nSó um lembrete: a mensalidade do(a) *{aluno}* na Zunart vence dia *{vencimento}*.\n💰 Valor: {valor}\n🔑 Pix: {pix}{pixcopia}\n\nQualquer dúvida estamos por aqui! 🎪',
- vencido:'Oi, {responsavel}! Tudo bem?\n\nIdentificamos que a mensalidade do(a) *{aluno}* venceu dia *{vencimento}* e ainda não consta como paga.\n💰 Valor: {valor}\n🔑 Pix: {pix}{pixcopia}\n\nSe já pagou, desconsidera e manda o comprovante por aqui, por favor 🙏\nQualquer coisa é só chamar!',
- recibo:'Oi, {responsavel}! ✅ Recebemos o pagamento da mensalidade do(a) *{aluno}*.\n\n💰 Valor: {valor}\n📅 Pago em: {pagoem}\n📌 Próximo vencimento: {proximo}\n\nObrigado pela confiança! 🎪💛',
- boasvindas:'Oi, {responsavel}! Seja muito bem-vindo(a) à família Zunart! 🎪💛\n\n*{aluno}* já está matriculado(a) na turma *{turma}*.\n📅 Vencimento da mensalidade: dia {diavenc}\n🔑 Pix: {pix}\n\nVem com roupa confortável e garrafinha de água. Qualquer dúvida, é só chamar por aqui!',
- feedback:'Oi, {responsavel}! Aqui é da Zunart 💛\n\nSentimos falta do(a) *{aluno}* nas aulas! Se puder, conta pra gente o motivo de ter parado? Sua opinião ajuda muito a gente a melhorar 🙏\n\nAs portas estão sempre abertas pra voltar! 🎪',
- experimental:'Oi, {responsavel}! Aqui é da Zunart 🎪\n\nConfirmando a *aula experimental* do(a) *{aluno}*:\n📅 {data} às {horario}\n\nVem com roupa confortável e garrafinha de água. Te esperamos! 😊',
- posexp:'Oi, {responsavel}! E aí, o que o(a) *{aluno}* achou da aula experimental? 🤩\n\nTemos vaga na turma e seria um prazer ter ele(a) com a gente! Quer garantir a matrícula?',
- espera:'Oi, {responsavel}! Aqui é da Zunart 🎪\n\nBoa notícia: abriu vaga pro(a) *{aluno}*! 🎉\nQuer agendar uma aula experimental?',
- aniversario:'Parabéns, *{aluno}*! 🎂🎉\n\nToda a equipe da Zunart deseja um dia incrível, cheio de alegria e muitas acrobacias! 🎪💛',
- falta:'Oi, {responsavel}! Aqui é da Zunart 🎪\n\nSentimos falta do(a) *{aluno}* nas últimas aulas! Tá tudo bem? 💛\nSe precisar mudar de horário ou tiver qualquer coisa, conta pra gente que a gente ajuda!',
- parceiro:'Oi! Tudo bem? Aqui é da Zunart 🎪\n\nPassando pra lembrar da parceria de *{mes}* – {valor}, vencimento dia {vencimento}.\n🔑 Pix: {pix}\n\nMuito obrigado pelo apoio! 💛'
+ antes:'Oiê, {responsavel}! 🎈✨\n\nAqui é a *Zunart Escola de Circo* 🎪 passando com um lembrete carinhoso:\n\n📅 A mensalidade do(a) *{aluno}* vence dia *{vencimento}*\n💰 Valor: *{valor}*\n🔑 Pix: {pix}{pixcopia}\n\nObrigado por fazer parte do nosso picadeiro! 🤡💛',
+ hoje:'Bom dia, {responsavel}! ☀️🎈\n\nHoje é o dia da mensalidade do(a) *{aluno}* aqui na *Zunart* 🎪\n\n💰 Valor: *{valor}*\n🔑 Pix: {pix}{pixcopia}\n\nSe já pagou, é só mandar o comprovante por aqui que a gente dá baixa 😉\nValeu demais! 🤸💛',
+ vencido:'Oi, {responsavel}! Tudo bem? 🎪\n\nPassando aqui porque a mensalidade do(a) *{aluno}* venceu dia *{vencimento}* e ainda não apareceu como paga no nosso sistema 🙈\n\n💰 Valor: *{valor}*\n🔑 Pix: {pix}{pixcopia}\n\nSe já pagou, desconsidera e manda o comprovante, por favor 🙏\nSe precisar combinar outra data, é só chamar que a gente conversa numa boa! 🤝💛',
+ recibo:'Prontinho, {responsavel}! ✅🎉\n\nRecebemos a mensalidade do(a) *{aluno}* 🎈\n\n💰 Valor: {valor}\n📅 Pago em: {pagoem}\n📌 Próximo vencimento: {proximo}\n\nMuito obrigado pela confiança! Bora pro picadeiro! 🎪🤸💛',
+ boasvindas:'Seja muito bem-vindo(a) à família Zunart, {responsavel}! 🎪🎈🎉\n\n*{aluno}* agora faz parte do nosso picadeiro na turma *{turma}* 🤸✨\n\n📅 Vencimento da mensalidade: todo dia {diavenc}\n🔑 Pix: {pix}\n\n👕 Vem com roupa confortável e garrafinha de água!\nQualquer dúvida, chama a gente por aqui 💛',
+ feedback:'Oi, {responsavel}! Aqui é da Zunart 🎪💛\n\nA gente sentiu muita falta do(a) *{aluno}* nas aulas 🥺🎈\nSe puder, conta pra gente o motivo de ter parado? Sua opinião ajuda muito a gente a melhorar 🙏\n\nO picadeiro tá sempre de portas abertas pra voltar! 🤡✨',
+ experimental:'Oiê, {responsavel}! 🎪🎈\n\nTá confirmada a *aula experimental* do(a) *{aluno}* na Zunart! 🤸✨\n📅 {data} às {horario}\n\n👕 Vem com roupa confortável e garrafinha de água.\nVai ser um show! Te esperamos 😄💛',
+ posexp:'E aí, {responsavel}! 🎪\n\nO que o(a) *{aluno}* achou da aula experimental? 🤩🎈\n\nTem vaguinha na turma e vai ser um prazer ter ele(a) no nosso picadeiro! Bora garantir a matrícula? 🤸💛',
+ espera:'Oi, {responsavel}! Aqui é da Zunart 🎪\n\nNotícia boa: abriu vaga pro(a) *{aluno}*! 🎉🎈\nQuer agendar uma aula experimental pra conhecer? 🤸✨',
+ aniversario:'Parabéns, *{aluno}*! 🎂🎈🎉\n\nToda a trupe da Zunart deseja um dia incrível, cheio de alegria, risadas e muitas acrobacias! 🤸🤡✨\nFeliz aniversário! 💛🎪',
+ falta:'Oi, {responsavel}! Aqui é da Zunart 🎪\n\nSentimos falta do(a) *{aluno}* nas últimas aulas 🥺🎈 Tá tudo bem?\nSe precisar trocar de horário ou tiver qualquer coisa, conta pra gente que a gente dá um jeito! 💛',
+ parceiro:'Oi! Tudo bem? Aqui é da Zunart 🎪✨\n\nPassando pra lembrar da parceria de *{mes}*\n💰 {valor} · vencimento dia {vencimento}\n🔑 Pix: {pix}\n\nMuito obrigado por apoiar o circo! 🎈💛'
 };
 /* ---------- DADOS (planilha via Apps Script) ---------- */
 const SCHEMA={
@@ -320,6 +320,97 @@ function carregar(){call('getAll').then(d=>{
 let ultimaSync=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&carregado&&!pend&&!document.querySelector('#ov .ov')&&Date.now()-ultimaSync>20000){ultimaSync=Date.now();carregar()}});
 addEventListener('beforeunload',e=>{if(pend){e.preventDefault();e.returnValue=''}});
+
+/* ===== SONS DO CIRCO (Web Audio, sem arquivos) ===== */
+const SFX=(()=>{
+ const VOL=0.22;let ac=null,master=null,eco=null,ult=0,toque=0;
+ const ls=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:v==='1'}catch(e){return d}};
+ const st={som:ls('zunart_som',true),vib:ls('zunart_vib',true)};
+ function ctx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();
+   const comp=ac.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=4;comp.connect(ac.destination);
+   master=ac.createGain();master.gain.value=VOL;master.connect(comp);
+   eco=ac.createDelay();eco.delayTime.value=.13;const fb=ac.createGain();fb.gain.value=.25;const eg=ac.createGain();eg.gain.value=.3;
+   eco.connect(fb);fb.connect(eco);eco.connect(eg);eg.connect(master);
+   try{if(navigator.audioSession)navigator.audioSession.type='ambient'}catch(e){}}
+  if(ac.state==='suspended')ac.resume();return ac}
+ const ok=()=>st.som&&Date.now()-toque<1500&&ctx();
+ function env(g,t,a,d,v){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d)}
+ function osc(tp,f,t,dur,v=.5,{f2=null,a=.008,vib=0,ecoOn=false,q=null}={}){const o=ac.createOscillator(),g=ac.createGain();o.type=tp;o.frequency.setValueAtTime(f,t);
+   if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+   if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=vib;lg.gain.value=f*.04;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+dur+.05)}
+   let n=o;if(q){const fl=ac.createBiquadFilter();fl.type='lowpass';fl.frequency.value=q;o.connect(fl);n=fl}
+   n.connect(g);g.connect(master);if(ecoOn)g.connect(eco);env(g,t,a,dur,v);o.start(t);o.stop(t+a+dur+.05)}
+ function ruido(t,dur,v=.4,{tipo='bandpass',f=2000,qv=1,ecoOn=false}={}){const n=Math.floor(ac.sampleRate*(dur+.05)),b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;
+   const s=ac.createBufferSource();s.buffer=b;const fl=ac.createBiquadFilter();fl.type=tipo;fl.frequency.value=f;fl.Q.value=qv;const g=ac.createGain();s.connect(fl);fl.connect(g);g.connect(master);if(ecoOn)g.connect(eco);env(g,t,.003,dur,v);s.start(t);s.stop(t+dur+.05)}
+ const marca=()=>{ult=Date.now();window.__sfxT=ult};
+ // vibração
+ let lbl=null;function vib(ms=12){if(!st.vib||Date.now()-toque>1500)return;try{if(navigator.vibrate){navigator.vibrate(ms);return}
+   if(!lbl){lbl=document.createElement('label');lbl.dataset.mudo='1';lbl.style.cssText='position:fixed;left:-99px;opacity:0';lbl.innerHTML='<input type="checkbox" switch>';document.body.appendChild(lbl)}lbl.click()}catch(e){}}
+ // ----- sons -----
+ const S={
+  tic(){const t=ac.currentTime;osc('triangle',1500,t,.03,.18)},
+  roleta(){const t=ac.currentTime;ruido(t,.025,.35,{f:3500,qv:4});osc('sine',2200,t,.02,.12)},
+  // nariz de palhaço: fom (1 toque) e fom-fom (2)
+  fom(n=1,base=330){let t=ac.currentTime;for(let i=0;i<n;i++){osc('sawtooth',base,t,.12,.35,{f2:base*1.12,q:1800,a:.01});osc('square',base*1.5,t,.1,.12,{q:1400});t+=.17}},
+  apitoSobe(){const t=ac.currentTime;osc('sine',500,t,.22,.3,{f2:1400,vib:7})},
+  apitoDesce(){const t=ac.currentTime;osc('sine',1300,t,.2,.25,{f2:480,vib:7})},
+  pagina(){const t=ac.currentTime;ruido(t,.08,.25,{tipo:'highpass',f:2500})},
+  pop(){const t=ac.currentTime;osc('sine',600,t,.08,.4,{f2:900});osc('sine',1800,t+.04,.12,.18)},
+  plim(){const t=ac.currentTime;osc('sine',1319,t,.15,.3,{ecoOn:true});osc('sine',1760,t+.09,.25,.3,{ecoOn:true})},
+  sino(){const t=ac.currentTime;[2093,2637,3136].forEach((f,i)=>osc('sine',f,t+i*.06,.35,.18,{ecoOn:true}))},
+  moeda(){const t=ac.currentTime;osc('square',988,t,.06,.18,{q:4000});osc('square',1319,t+.07,.3,.18,{q:4000,ecoOn:true})},
+  tambor(){let t=ac.currentTime;for(let i=0;i<9;i++){ruido(t,.04,.18+i*.02,{f:900,qv:.8});t+=.035}return t},
+  prato(t){ruido(t??ac.currentTime,.6,.35,{tipo:'highpass',f:5000,ecoOn:true})},
+  // tã-dã! (rufar + prato + metais)
+  tada(){const t=S.tambor();S.prato(t);[523,659,784].forEach(f=>osc('sawtooth',f,t,.45,.14,{q:2500,vib:5,ecoOn:true}))},
+  fanfarra(){let t=ac.currentTime;[392,523,659,784,1047].forEach((f,i)=>{osc('sawtooth',f,t+i*.09,i===4?.5:.12,.15,{q:2600,ecoOn:i===4,vib:i===4?6:0})});S.prato(t+.36)},
+  // trombone triste (wa-wa-wa-waaa)
+  triste(){let t=ac.currentTime;[392,370,349].forEach(f=>{osc('sawtooth',f,t,.2,.18,{q:900});t+=.24});osc('sawtooth',330,t,.6,.18,{q:900,vib:6})},
+  apaga(){const t=ac.currentTime;osc('triangle',500,t,.25,.3,{f2:160})},
+  desfaz(){const t=ac.currentTime;osc('triangle',220,t,.2,.3,{f2:620})},
+  envia(){const t=ac.currentTime;ruido(t,.22,.25,{f:1200,qv:.7});osc('sine',600,t,.2,.18,{f2:1600})},
+  chipOn(){const t=ac.currentTime;osc('sine',880,t,.06,.25,{f2:1175})},
+  chipOff(){const t=ac.currentTime;osc('sine',1175,t,.06,.2,{f2:784})},
+  chave(){const t=ac.currentTime;ruido(t,.02,.4,{f:4000,qv:3});osc('square',1200,t,.015,.08,{q:3000})},
+  copia(){const t=ac.currentTime;osc('square',2000,t,.015,.12,{q:5000});osc('square',2400,t+.06,.015,.12,{q:5000})},
+  erro(){const t=ac.currentTime;osc('sawtooth',196,t,.12,.3,{q:900});osc('sawtooth',156,t+.15,.2,.3,{q:900})}
+ };
+ function toca(nome,...a){if(!ok())return;marca();try{S[nome](...a)}catch(e){}}
+ // chuva de emoji
+ function chuva(emos){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<18;i++){const s=document.createElement('div');s.textContent=emos[i%emos.length];s.style.cssText=`position:fixed;top:-40px;left:${Math.random()*100}vw;font-size:${22+Math.random()*16}px;z-index:99;pointer-events:none;transition:transform ${1.4+Math.random()}s ease-in,opacity 1.6s;`;document.body.appendChild(s);requestAnimationFrame(()=>{s.style.transform=`translateY(${innerHeight+80}px) rotate(${Math.random()*360}deg)`;s.style.opacity='.2'});setTimeout(()=>s.remove(),2600)}}
+ // ações do app -> som
+ const MAPA={setTab:'roleta',mes:'roleta',voltarTurmas:'apitoDesce',abrirTurma:'apitoSobe',
+  verAluno:['fom',1],novoAluno:['fom',2],novaExp:'apitoSobe',novaEspera:'apitoSobe',novoGasto:'pagina',novoParc:'pagina',novaTurma:'apitoSobe',novoEvento:'apitoSobe',
+  receber:'pagina',receberBusca:'pagina',matricular:['fom',2],esperaExp:'apitoSobe',chamada:'tambor',
+  pagarGasto:'moeda',parcPagar:'moeda',copiarFixos:'copia',backup:'sino',
+  desfazerPag:'desfaz',parcDesf:'desfaz',reativar:'desfaz',
+  delTurma:'apaga',delGasto:'apaga',delExp:'apaga',delEspera:'apaga',delEvento:'apaga',
+  saida:'pagina',novoRapido:['fom',2]};
+ function acao(f,args){if(f==='expSt'){const s=args[1];if(s==='veio'){toca('plim');vib(15)}else if(s==='desistiu')toca('pagina');else toca('chipOff');return}
+  const m=MAPA[f];if(!m)return;Array.isArray(m)?toca(m[0],m[1]):toca(m);if(/^del/.test(f))vib(30)}
+ function avisa(txt){if(/^⚠️|^Coloca|^Preench|sem fixos|não baixa|Não deu/.test(txt)){toca('erro');vib(40)}
+  else if(/Copiado|copiado/.test(txt))toca('copia');
+  else if(/Saída registrada/.test(txt)){toca('triste');vib(30)}
+  else if(/Chamada salva/.test(txt)){toca('plim');vib(15)}
+  else if(/Backup baixado/.test(txt))toca('sino');
+  else if(/Pagamento desfeito|reativado/.test(txt))toca('desfaz');
+  else if(/Senha salva|Ajustes salvos|Salvo|Lançado|Evento salvo|Marcado como pago|pago ✅/.test(txt))toca('pop')}
+ function pos(titulo){if(/Matrícula/.test(titulo)){toca('fanfarra');vib(40);chuva(['🎪','🤡','🎈','⭐'])}else if(/Recebido/.test(titulo)){toca('tada');vib(40);chuva(['💰','🎉','🪙'])}}
+ // eventos globais
+ addEventListener('pointerdown',()=>{toque=Date.now();ctx()},{capture:true,passive:true});
+ addEventListener('keydown',()=>{toque=Date.now()},{capture:true});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&ac&&ac.state!=='running')ac.resume().catch(()=>{})});
+ document.addEventListener('click',e=>{const el=e.target.closest('a,button,label,.row,.tcard,.kpi,[onclick]');if(!el||el.closest('[data-mudo]'))return;
+  if(el.matches('a.btn.wa')){toca('envia');vib(15);return}
+  if(el.matches('.fab')){toca('fom',2);vib(15);return}
+  if(el.matches('.tema')||el.closest('.tema')){toca('chave');return}
+  if(el.matches('label.pill'))return;
+  setTimeout(()=>{if(Date.now()-ult>120)toca('tic')},0)},true);
+ document.addEventListener('change',e=>{const i=e.target;if(i.closest('[data-mudo]'))return;if(i.type==='checkbox'){toca(i.checked?'chipOn':'chipOff');vib(8)}else if(i.type==='radio'){toca('chipOn')}},true);
+ addEventListener('hashchange',()=>toca('apitoSobe'));
+ function set(k,v){st[k]=v;try{localStorage.setItem('zunart_'+k,v?'1':'0')}catch(e){}if(v){toque=Date.now();k==='som'?toca('plim'):vib(30)}}
+ return{toca,acao,avisa,pos,marca,set,st,ok:()=>ok()};
+})();
 
 /* ---------- DOMAIN ---------- */
 const HOJE=todayISO();
@@ -404,12 +495,12 @@ function render(){
   bind(m);
 }
 function topH(t,sub,act=''){return `<div class="mlogo"><img src="${LOGO}"><span>Sistema de gestão</span><button class="ib" style="margin-left:auto;color:#ffd040" onclick="trocaTema()">${ic(document.documentElement.dataset.tema==='escuro'?'sun':'moon')}</button>${PAPEL==='admin'?`<a class="ib" style="color:#ffd040" href="#ajustes">${ic('cog')}</a>`:''}${USA_SB?`<button class="ib" style="color:#ffd040" onclick="sair()" title="Sair">${ic('out')}</button>`:''}</div><div class="top"><div><h1>${t}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="act">${act}</div></div>`}
-function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
-function bind(root){root.querySelectorAll('[data-a]').forEach(el=>{el.onclick=e=>{e.stopPropagation();const[f,...args]=el.dataset.a.split('|');A[f](...args)}})}
+function toast(t){SFX.avisa(t);const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function bind(root){root.querySelectorAll('[data-a]').forEach(el=>{el.onclick=e=>{e.stopPropagation();const[f,...args]=el.dataset.a.split('|');SFX.acao(f,args);A[f](...args)}})}
 
 /* ---------- MODAL ---------- */
 function modal(title,body,onOk,okLabel='Salvar',extra=''){
-  const ov=document.getElementById('ov');
+  const ov=document.getElementById('ov');if(!ov.innerHTML)setTimeout(()=>{if(Date.now()-(window.__sfxT||0)>150)SFX.toca('apitoSobe')},0);
   ov.innerHTML=`<div class="ov"><form class="md"><h3>${title}<button type="button" class="ib" style="margin-left:auto" data-x>${ic('x')}</button></h3>${body}<div class="ft">${extra}<button type="button" class="btn g" data-x>Cancelar</button>${onOk?`<button class="btn">${okLabel}</button>`:''}</div></form></div>`;
   const f=ov.querySelector('form');
   ov.querySelectorAll('[data-x]').forEach(b=>b.onclick=closeM);
@@ -418,8 +509,8 @@ function modal(title,body,onOk,okLabel='Salvar',extra=''){
   bind(ov);
   const fi=f.querySelector('input:not([type=checkbox]),select');if(fi&&innerWidth>900)fi.focus();
 }
-function closeM(){document.getElementById('ov').innerHTML=''}
-function posAcao(t,txt,btns){modal(t,`<p style="margin-bottom:16px;line-height:1.5">${txt}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${btns}</div>`,null);document.querySelectorAll('#ov .ft .btn.g').forEach(b=>b.textContent='Fechar')}
+function closeM(){const o=document.getElementById('ov');if(o.innerHTML)setTimeout(()=>SFX.toca('apitoDesce'),0);o.innerHTML=''}
+function posAcao(t,txt,btns){SFX.pos(t);modal(t,`<p style="margin-bottom:16px;line-height:1.5">${txt}</p><div style="display:flex;gap:8px;flex-wrap:wrap">${btns}</div>`,null);document.querySelectorAll('#ov .ft .btn.g').forEach(b=>b.textContent='Fechar')}
 const F=(n,l,v='',t='text',x='')=>`<div class="fld"><label>${l}</label><input name="${n}" type="${t}" value="${esc(v)}" ${x}></div>`;
 const FS=(n,l,opts,v)=>`<div class="fld"><label>${l}</label><select name="${n}">${opts.map(o=>Array.isArray(o)?o:[o,o]).map(([k,t])=>`<option value="${esc(k)}" ${k===v?'selected':''}>${esc(t)}</option>`).join('')}</select></div>`;
 const FT=(n,l,v='')=>`<div class="fld"><label>${l}</label><textarea name="${n}">${esc(v)}</textarea></div>`;
@@ -561,7 +652,7 @@ function pAjustes(){
   const lab={hoje:'Lembrete · vence hoje',antes:`Lembrete · ${S.config.diasAntes} dias antes`,vencido:'Cobrança · vencido',recibo:'Recibo de pagamento',boasvindas:'Boas-vindas (matrícula)',feedback:'Feedback · aluno que parou',experimental:'Confirmação de experimental',posexp:'Depois da experimental',espera:'Lista de espera · abriu vaga',aniversario:'Aniversário do aluno',falta:'Faltou as últimas aulas',parceiro:'Cobrança de parceiro'};
   return topH('Ajustes','Valores e mensagens automáticas')+
   `<form id="cfg"><div class="grid k2"><div class="card"><h2>Escola</h2>${F('escola','Nome da escola',S.config.escola)}<div class="f2">${F('valorPadrao','Mensalidade padrão (R$)',S.config.valorPadrao||'','number','step="0.01" min="0"')}${F('diasAntes','Avisar quantos dias antes',S.config.diasAntes,'number','min="0" max="10"')}</div>${F('pix','Chave Pix (vai nas mensagens)',S.config.pix||'')}<div class="f2">${F('pixNome','Nome do recebedor (igual no banco)',S.config.pixNome||'')}${F('pixCidade','Cidade do recebedor',S.config.pixCidade||'')}</div><div class="sm">Com chave, nome e cidade preenchidos, as cobranças já vão com <b>Pix copia e cola com o valor</b> e aparece o botão de QR Code. Chave de telefone: coloque com +55.</div><div class="sm">Dá pra colocar valor diferente por aluno (desconto, irmão) na ficha dele.</div></div>
-  <div class="card"><h2>Dados e backup</h2><p class="sm" style="margin-bottom:12px">Baixe uma cópia de tudo (alunos, pagamentos, gastos) quando quiser.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn g" data-a="backup">${ic('copy')}Baixar backup</button>${BACKEND===Demo?`<button type="button" class="btn g" data-a="resetDemo">Recomeçar demonstração</button>`:''}</div>${USER?`<p class="sm" style="margin-top:12px">Conectado como <b>${esc(USER)}</b></p>`:''}</div></div>
+  <div class="card"><h2>Dados e backup</h2><p class="sm" style="margin-bottom:12px">Baixe uma cópia de tudo (alunos, pagamentos, gastos) quando quiser.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn g" data-a="backup">${ic('copy')}Baixar backup</button>${BACKEND===Demo?`<button type="button" class="btn g" data-a="resetDemo">Recomeçar demonstração</button>`:''}</div><h2 style="margin-top:18px">Sons e vibração</h2><label class="chk" data-mudo><input type="checkbox" ${SFX.st.som?'checked':''} onchange="SFX.set('som',this.checked)">🎺 Sons de circo nos cliques</label><label class="chk" data-mudo><input type="checkbox" ${SFX.st.vib?'checked':''} onchange="SFX.set('vib',this.checked)">📳 Vibrar (celular)</label>${USER?`<p class="sm" style="margin-top:12px">Conectado como <b>${esc(USER)}</b></p>`:''}</div></div>
   <div class="card mt"><h2>Mensagens do WhatsApp</h2><p class="sm" style="margin-bottom:14px">Use: {responsavel} {aluno} {vencimento} {valor} {dias} {turma} {pix} {pixcopia} {data} {horario} · *texto* fica em negrito no WhatsApp</p><div class="grid k2">${Object.keys(lab).map(k=>FT('m_'+k,lab[k],M[k])).join('')}</div></div>
   <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn">Salvar ajustes</button></div></form>`;
 }
