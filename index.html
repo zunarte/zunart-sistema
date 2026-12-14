@@ -415,7 +415,7 @@ const SFX=(()=>{
 })();
 
 /* ---------- ATUALIZAÇÃO ---------- */
-const VERSAO='2026.12.14-8';let TEM_ATU=false;
+const VERSAO='2026.12.14-9';let TEM_ATU=false;
 function btnAtu(){return `<button class="btn ${TEM_ATU?'':'g'}" onclick="atualizar()" title="Atualizar o app" style="${TEM_ATU?'background:linear-gradient(90deg,#ffd040,#f0a800);color:#3e1332':''}">🔄<span class="hide-m">${TEM_ATU?' Nova versão!':' Atualizar'}</span>${TEM_ATU?'<span style="margin-left:4px" class="tag t-red">1</span>':''}</button>`}
 function atualizar(){if(typeof pend!=='undefined'&&pend){toast('Espera terminar de salvar…');return}try{SFX.toca('apitoSobe')}catch(e){}
  const go=()=>location.replace(location.pathname+'?v='+Date.now()+location.hash);
@@ -478,7 +478,7 @@ let RECIBO_BLOB=null;
 function textoRecibo(p){const a=S.alunos.find(x=>x.id===p.aluno)||{};const prox=a.venc||'';return fillMsg(S.config.msgs.recibo,{responsavel:first(a.resp)||first(a.nome),aluno:first(a.nome),valor:brl(p.valor),pagoem:fmtD(p.data),proximo:fmtD(prox)})}
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 async function desenhaRecibo(p){const a=S.alunos.find(x=>x.id===p.aluno)||{};const t=turma(a.turma);
- const W=1080,H=1500,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ const W=1080,H=1600,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
  try{await document.fonts.load('700 40px Outfit');await document.fonts.load('400 30px Outfit')}catch(e){}
  const F=(w,sz)=>`${w} ${sz}px Outfit, system-ui, sans-serif`;
  // fundo azul royal com brilho
@@ -491,7 +491,7 @@ async function desenhaRecibo(p){const a=S.alunos.find(x=>x.id===p.aluno)||{};con
  c.textAlign='center';c.fillStyle='#ffd040';c.font=F(700,30);c.fillText('ESCOLA DE CIRCO ZUNART',W/2,360);
  c.fillStyle='#fff';c.font=F(800,62);c.fillText('Comprovante de Pagamento',W/2,440);
  // cartão branco
- const cx=70,cy=490,cw=W-140,ch=820;c.fillStyle='#fff';rr(c,cx,cy,cw,ch,40);c.fill();
+ const cx=70,cy=490,cw=W-140,ch=900;c.fillStyle='#fff';rr(c,cx,cy,cw,ch,40);c.fill();
  // faixa dourada
  c.fillStyle='#f5b400';rr(c,cx,cy,cw,130,40);c.fill();c.fillRect(cx,cy+80,cw,50);
  c.fillStyle='#3e1332';c.font=F(600,30);c.fillText('VALOR PAGO',W/2,cy+48);c.font=F(800,64);c.fillText(brl(p.valor),W/2,cy+112);
