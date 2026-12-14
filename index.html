@@ -426,7 +426,7 @@ const FT=(n,l,v='')=>`<div class="fld"><label>${l}</label><textarea name="${n}">
 const turmaOpts=()=>S.turmas.map(t=>[t.id,`${tNome(t)} (${alunosT(t.id).length}/${t.cap})`]);
 const FORMAS=['Pix','Dinheiro','Cartão','Boleto','Carnê','Transferência'];
 const contas=()=>[...new Set(['Infinitpay','Cora','Mercado Pago','Caixa',...S.gastos.map(g=>g.conta).filter(Boolean)])];
-const resps=()=>[...new Set(['Sidney','Davi','Iza',...S.gastos.map(g=>g.resp).filter(Boolean)])];
+const resps=()=>[...new Set(['Sidney',...S.gastos.filter(g=>(g.venc||g.data||'')>=addMonth(HOJE,-2)).map(g=>g.resp).filter(Boolean)])];
 
 /* ---------- PAGES ---------- */
 function pInicio(){
