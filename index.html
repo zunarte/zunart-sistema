@@ -417,6 +417,7 @@ const HOJE=todayISO();
 const turma=id=>S.turmas.find(t=>t.id===id);
 const tNome=t=>t?(t.faixa==='Adulto'?'Adulto':t.faixa+' anos')+' · '+t.dias+' · '+t.hora+(t.ano?' · '+t.ano:''):'Sem turma';
 const ANOS=()=>[...new Set(S.turmas.map(t=>t.ano).filter(Boolean))].sort();
+const capTotal=()=>{const v=velhas();return S.turmas.filter(t=>!v.includes(t.id)||alunosT(t.id).length).reduce((s,t)=>s+ +t.cap,0)};
 const velhas=()=>{const a=ANOS();return a.length>1?S.turmas.filter(t=>t.ano&&t.ano<a[a.length-1]).map(t=>t.id):[]};
 const tCor=t=>t?({'04–06':'#ff7a45','07–09':'#5b3df5','10–13':'#1f9d63','Adulto':'#2f7de1'})[t.faixa]||'#9333ea':'#999';
 const ativos=()=>S.alunos.filter(a=>a.ativo);
@@ -521,7 +522,7 @@ const resps=()=>[...new Set(['Sidney',...S.gastos.filter(g=>(g.venc||g.data||'')
 
 /* ---------- PAGES ---------- */
 function pInicio(){
-  const at=ativos(),cap=S.turmas.reduce((s,t)=>s+ +t.cap,0),cob=cobrancas();
+  const at=ativos(),cap=capTotal(),cob=cobrancas();
   const venc=cob.filter(x=>x.s.k==='vencido'),hoje=cob.filter(x=>x.s.k==='hoje');
   const aberto=venc.reduce((s,x)=>s+valorAluno(x.a),0);
   const m=HOJE.slice(0,7),r=receitaMes(m),d=despesaMes(m);
@@ -570,7 +571,7 @@ function pCob(){
 }
 function pTurmas(){
   if(R.turma)return pTurma(turma(R.turma));
-  const at=ativos(),cap=S.turmas.reduce((s,t)=>s+ +t.cap,0);
+  const at=ativos(),cap=capTotal();
   const grupos={};[...S.turmas].sort((a,b)=>(b.ano||'').localeCompare(a.ano||'')).forEach(t=>{const g=(t.ano?t.ano+' · ':'')+t.faixa;(grupos[g]=grupos[g]||[]).push(t)});
   return topH('Turmas',`${at.length} alunos · ${cap-at.length} vagas livres`,`<a class="btn g" href="#alunos">${ic('search')}Buscar aluno</a><button class="btn g" data-a="novaTurma">${ic('plus')}Turma</button><button class="btn" data-a="novoAluno">${ic('plus')}Aluno</button>`)+
   Object.entries(grupos).map(([g,ts])=>{const f=ts[0].faixa;return `<h2 class="mt" style="margin-top:22px">${ts[0].ano?'<span class="tag t-pri">'+ts[0].ano+'</span> ':''}${f==='Adulto'?'Adulto':f+' anos'}</h2><div class="grid k3">${ts.map(t=>{const al=alunosT(t.id),n=al.length,v=t.cap-n,venc=al.filter(a=>stAluno(a).k==='vencido').length;return `<div class="card tcard" onclick="A.abrirTurma('${t.id}')"><div class="stripe" style="background:${tCor(t)}"></div><div style="display:flex;align-items:start"><div><div class="tt">${esc(t.dias)} · ${esc(t.hora)}</div><div class="td">${f==='Adulto'?'Adulto':f+' anos'}</div></div><div class="right">${venc?`<span class="tag t-red">${venc} vencido${venc>1?'s':''}</span>`:''}</div></div><div class="occ"><span>${n} alunos</span><span style="color:${v<=0?'var(--red)':v<=2?'var(--amb)':'var(--grn)'}">${v<=0?'Lotada':v+' vaga'+(v>1?'s':'')}</span></div><div class="bar"><i style="width:${Math.min(100,n/t.cap*100)}%;background:${tCor(t)}"></i></div></div>`}).join('')}</div>`}).join('');
@@ -618,7 +619,7 @@ function pFin(){
     const saiu=S.alunos.filter(a=>!a.ativo&&a.saida&&ym(a.saida.data)===m),entrou=S.alunos.filter(a=>ym(a.desde)===m);
     const evas=at.length+saiu.length?Math.round(saiu.length/(at.length+saiu.length)*100):0;
     const fech=S.exp.filter(e=>e.status==='fechou').length,perd=S.exp.filter(e=>e.status==='desistiu').length,conv=fech+perd?Math.round(fech/(fech+perd)*100):null;
-    const cap=S.turmas.reduce((s,t)=>s+ +t.cap,0),ocup=cap?Math.round(at.length/cap*100):0;
+    const cap=capTotal(),ocup=cap?Math.round(at.length/cap*100):0;
     const mot={};S.alunos.filter(a=>!a.ativo&&a.saida).forEach(a=>{const k=(a.saida.motivo||'Não informou').split(' – ')[0];mot[k]=(mot[k]||0)+1});const mt=Object.entries(mot).sort((a,b)=>b[1]-a[1]);
     const motE={};S.exp.filter(e=>e.status==='desistiu').forEach(e=>{const k=(e.motivo||'Não informou').split(' – ')[0];motE[k]=(motE[k]||0)+1});const me=Object.entries(motE).sort((a,b)=>b[1]-a[1]);
     const kp=(l,v,h,c='')=>`<div class="card kpi"><div class="l">${l}</div><div class="v" style="${c}">${v}</div><div class="h">${h}</div></div>`;
