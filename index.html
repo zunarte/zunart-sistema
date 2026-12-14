@@ -216,6 +216,8 @@ const brl=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const parseISO=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const diffDays=(a,b)=>Math.round((parseISO(a)-parseISO(b))/864e5);
 const addMonth=(s,n=1)=>{const[a,b,c]=s.split('-').map(Number);const d=new Date(a,b-1+n,1);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(Math.min(c,last))}`};
+const addDia=(s,n)=>{const d=parseISO(s);d.setDate(d.getDate()+n);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const saud=()=>{const h=new Date().getHours();return h<12?'bom dia':h<18?'boa tarde':'boa noite'};
 const ym=s=>s?s.slice(0,7):'';
 const MESES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 const mesNome=m=>{const[a,b]=m.split('-');return MESES[+b-1]+' '+a};
@@ -230,13 +232,13 @@ const av=s=>`<div class="av" style="background:${colorOf(s)}">${esc(ini(s))}</di
 
 /* ---------- STATE ---------- */
 const DEF_MSG={
- antes:'Oiê, {responsavel}! 🎈✨\n\nAqui é a *Zunart Escola de Circo* 🎪 passando com um lembrete carinhoso:\n\n📅 A mensalidade do(a) *{aluno}* vence dia *{vencimento}*\n💰 Valor: *{valor}*\n🔑 Pix: {pix}{pixcopia}\n\nObrigado por fazer parte do nosso picadeiro! 🤡💛',
- hoje:'Bom dia, {responsavel}! ☀️🎈\n\nHoje é o dia da mensalidade do(a) *{aluno}* aqui na *Zunart* 🎪\n\n💰 Valor: *{valor}*\n🔑 Pix: {pix}{pixcopia}\n\nSe já pagou, é só mandar o comprovante por aqui que a gente dá baixa 😉\nValeu demais! 🤸💛',
- vencido:'Oi, {responsavel}! Tudo bem? 🎪\n\nPassando aqui porque a mensalidade do(a) *{aluno}* venceu dia *{vencimento}* e ainda não apareceu como paga no nosso sistema 🙈\n\n💰 Valor: *{valor}*\n🔑 Pix: {pix}{pixcopia}\n\nSe já pagou, desconsidera e manda o comprovante, por favor 🙏\nSe precisar combinar outra data, é só chamar que a gente conversa numa boa! 🤝💛',
- recibo:'Prontinho, {responsavel}! ✅🎉\n\nRecebemos a mensalidade do(a) *{aluno}* 🎈\n\n💰 Valor: {valor}\n📅 Pago em: {pagoem}\n📌 Próximo vencimento: {proximo}\n\nMuito obrigado pela confiança! Bora pro picadeiro! 🎪🤸💛',
+ antes:'Olá, {responsavel}! Tudo bem? 😊\n\nPassando pra lembrar que a mensalidade do(a) *{aluno}* vence dia *{vencimento}*. 🎪\n\n💰 Valor: {valor}\n🔑 Pix: {pix}{pixcopia}\n\nEstamos enviando esse lembrete apenas para ajudar na organização das famílias e da escola. 😊\n\nMuito obrigado e tenham um ótimo dia! 💙',
+ hoje:'Olá, {responsavel}! Tudo bem? 😊\n\nPassando para lembrar que *hoje* é a data de vencimento da mensalidade do(a) *{aluno}*. 🎪\n\n💰 Valor: {valor}\n🔑 Pix: {pix}{pixcopia}\n\nEstamos enviando esse lembrete apenas para ajudar na organização das famílias e da escola. 😊\n\nSe o pagamento já foi realizado, é só desconsiderar esta mensagem.\n\nMuito obrigado e tenham um ótimo dia! 💙',
+ vencido:'Olá, {responsavel}! Tudo bem? 😊\n\nPassando porque a mensalidade do(a) *{aluno}* venceu dia *{vencimento}* e ainda não consta como paga aqui no nosso sistema. 🎪\n\n💰 Valor: {valor}\n🔑 Pix: {pix}{pixcopia}\n\nSe o pagamento já foi realizado, é só desconsiderar e, se puder, mandar o comprovante por aqui. 🙏\nSe precisar combinar outra data, é só falar com a gente!\n\nMuito obrigado! 💙',
+ recibo:'Olá, {responsavel}! 😊\n\nRecebemos o pagamento da mensalidade do(a) *{aluno}*. ✅🎪\n\n💰 Valor: {valor}\n📅 Pago em: {pagoem}\n📌 Próximo vencimento: {proximo}\n\nMuito obrigado pela confiança e tenham um ótimo dia! 💙',
  boasvindas:'Seja muito bem-vindo(a) à família Zunart, {responsavel}! 🎪🎈🎉\n\n*{aluno}* agora faz parte do nosso picadeiro na turma *{turma}* 🤸✨\n\n📅 Vencimento da mensalidade: todo dia {diavenc}\n🔑 Pix: {pix}\n\n👕 Vem com roupa confortável e garrafinha de água!\nQualquer dúvida, chama a gente por aqui 💛',
  feedback:'Oi, {responsavel}! Aqui é da Zunart 🎪💛\n\nA gente sentiu muita falta do(a) *{aluno}* nas aulas 🥺🎈\nSe puder, conta pra gente o motivo de ter parado? Sua opinião ajuda muito a gente a melhorar 🙏\n\nO picadeiro tá sempre de portas abertas pra voltar! 🤡✨',
- experimental:'Oiê, {responsavel}! 🎪🎈\n\nTá confirmada a *aula experimental* do(a) *{aluno}* na Zunart! 🤸✨\n📅 {data} às {horario}\n\n👕 Vem com roupa confortável e garrafinha de água.\nVai ser um show! Te esperamos 😄💛',
+ experimental:'Olá, {responsavel}, {saudacao}! Tudo bem? ☺️\n\nPassando pra confirmar a aula experimental do(a) *{aluno}*, {data} às {horario}! 🎪✨\n\n👕 Vem com roupa confortável e garrafinha de água.\nTe esperamos! 💙',
  posexp:'E aí, {responsavel}! 🎪\n\nO que o(a) *{aluno}* achou da aula experimental? 🤩🎈\n\nTem vaguinha na turma e vai ser um prazer ter ele(a) no nosso picadeiro! Bora garantir a matrícula? 🤸💛',
  espera:'Oi, {responsavel}! Aqui é da Zunart 🎪\n\nNotícia boa: abriu vaga pro(a) *{aluno}*! 🎉🎈\nQuer agendar uma aula experimental pra conhecer? 🤸✨',
  aniversario:'Parabéns, *{aluno}*! 🎂🎈🎉\n\nToda a trupe da Zunart deseja um dia incrível, cheio de alegria, risadas e muitas acrobacias! 🤸🤡✨\nFeliz aniversário! 💛🎪',
@@ -413,7 +415,7 @@ const SFX=(()=>{
 })();
 
 /* ---------- ATUALIZAÇÃO ---------- */
-const VERSAO='2026.12.14-6';let TEM_ATU=false;
+const VERSAO='2026.12.14-7';let TEM_ATU=false;
 function btnAtu(){return `<button class="btn ${TEM_ATU?'':'g'}" onclick="atualizar()" title="Atualizar o app" style="${TEM_ATU?'background:linear-gradient(90deg,#ffd040,#f0a800);color:#3e1332':''}">🔄<span class="hide-m">${TEM_ATU?' Nova versão!':' Atualizar'}</span>${TEM_ATU?'<span style="margin-left:4px" class="tag t-red">1</span>':''}</button>`}
 function atualizar(){if(typeof pend!=='undefined'&&pend){toast('Espera terminar de salvar…');return}try{SFX.toca('apitoSobe')}catch(e){}
  const go=()=>location.replace(location.pathname+'?v='+Date.now()+location.hash);
@@ -624,7 +626,7 @@ function pFunil(){
   return topH('Experimental & Espera','Do primeiro contato até a matrícula',`<button class="btn" data-a="${t==='exp'?'novaExp':'novaEspera'}">${ic('plus')}${t==='exp'?'Agendar experimental':'Lista de espera'}</button>`)+
   `<div class="tabs">${[['exp','Aulas experimentais',S.exp.filter(e=>!['fechou','desistiu'].includes(e.status)).length],['espera','Lista de espera',S.espera.length]].map(([k,l,n])=>`<button class="tab ${t===k?'on':''}" data-a="setTab|funil|${k}">${l} (${n})</button>`).join('')}</div>`+
   (t==='exp'?`<div class="card">${ex.map(e=>{const s=stExp(e),k=s.k||e.status;return `<div class="row">${av(e.nome)}<div class="grow"><div class="nm ell">${esc(e.nome)} <span class="sm">${esc(e.idade||(e.nasc?idade(e.nasc)+' anos':''))}</span></div><div class="sm ell">${fmtD(e.data)} ${esc(e.horario||'')} · ${esc(e.resp||'')}${e.obs?' · '+esc(e.obs):''}${e.motivo&&e.status==='desistiu'?' · '+esc(e.motivo):''}</div></div><div class="right"><span class="tag ${s.c}">${s.t}</span>${
-    k==='aguardando'?waBtn(e.tel,fillMsg(S.config.msgs.experimental,{responsavel:first(e.resp),aluno:first(e.nome),data:fmtD(e.data),horario:e.horario}),'')+`<button class="btn s g" data-a="expSt|${e.id}|veio">Veio</button><button class="btn s g" data-a="expSt|${e.id}|naoveio">Faltou</button>`:
+    k==='aguardando'?waBtn(e.tel,fillMsg(S.config.msgs.experimental,{responsavel:first(e.resp),aluno:first(e.nome),data:e.data===HOJE?'hoje':e.data===addDia(HOJE,1)?'amanhã':'dia '+fmtD(e.data),horario:e.horario,saudacao:saud()}),'')+`<button class="btn s g" data-a="expSt|${e.id}|veio">Veio</button><button class="btn s g" data-a="expSt|${e.id}|naoveio">Faltou</button>`:
     k==='veio'?waBtn(e.tel,fillMsg(S.config.msgs.posexp,{responsavel:first(e.resp),aluno:first(e.nome)}),'')+`<button class="btn s grn" data-a="matricular|exp|${e.id}">Matricular</button><button class="btn s g" data-a="expSt|${e.id}|desistiu">Não fechou</button>`:
     ['remarcar','naoveio'].includes(k)?`<button class="btn s" data-a="editExp|${e.id}">${ic('cal')}Remarcar</button>`:''
   }<button class="ib" data-a="editExp|${e.id}">${ic('edit')}</button></div></div>`}).join('')||'<div class="empty">Nenhuma aula experimental</div>'}</div>`:
