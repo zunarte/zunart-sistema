@@ -412,6 +412,15 @@ const SFX=(()=>{
  return{toca,acao,avisa,pos,marca,set,st,ok:()=>ok()};
 })();
 
+/* ---------- ATUALIZAÇÃO ---------- */
+const VERSAO='2026.12.14-6';let TEM_ATU=false;
+function btnAtu(){return `<button class="btn ${TEM_ATU?'':'g'}" onclick="atualizar()" title="Atualizar o app" style="${TEM_ATU?'background:linear-gradient(90deg,#ffd040,#f0a800);color:#3e1332':''}">🔄<span class="hide-m">${TEM_ATU?' Nova versão!':' Atualizar'}</span>${TEM_ATU?'<span style="margin-left:4px" class="tag t-red">1</span>':''}</button>`}
+function atualizar(){if(typeof pend!=='undefined'&&pend){toast('Espera terminar de salvar…');return}try{SFX.toca('apitoSobe')}catch(e){}
+ const go=()=>location.replace(location.pathname+'?v='+Date.now()+location.hash);
+ if('caches' in window)caches.keys().then(k=>Promise.all(k.map(x=>caches.delete(x)))).finally(go);else go()}
+async function checaVersao(){try{const r=await fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const VERSAO='([^']+)'/);if(m&&m[1]!==VERSAO&&!TEM_ATU){TEM_ATU=true;if(carregado)render()}}catch(e){}}
+setTimeout(checaVersao,4000);setInterval(checaVersao,10*60*1000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checaVersao()});
 /* ---------- DOMAIN ---------- */
 const HOJE=todayISO();
 const turma=id=>S.turmas.find(t=>t.id===id);
@@ -495,7 +504,7 @@ function render(){
   m.innerHTML=({inicio:pInicio,cobrancas:pCob,turmas:pTurmas,funil:pFunil,financeiro:pFin,ajustes:pAjustes,alunos:pAlunos})[R.page]();
   bind(m);
 }
-function topH(t,sub,act=''){return `<div class="mlogo"><img src="${LOGO}"><span>Sistema de gestão</span><button class="ib" style="margin-left:auto;color:#ffd040" onclick="trocaTema()">${ic(document.documentElement.dataset.tema==='escuro'?'sun':'moon')}</button>${PAPEL==='admin'?`<a class="ib" style="color:#ffd040" href="#ajustes">${ic('cog')}</a>`:''}${USA_SB?`<button class="ib" style="color:#ffd040" onclick="sair()" title="Sair">${ic('out')}</button>`:''}</div><div class="top"><div><h1>${t}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="act">${act}</div></div>`}
+function topH(t,sub,act=''){act=act+btnAtu();return `<div class="mlogo"><img src="${LOGO}"><span>Sistema de gestão</span><button class="ib" style="margin-left:auto;color:#ffd040" onclick="trocaTema()">${ic(document.documentElement.dataset.tema==='escuro'?'sun':'moon')}</button>${PAPEL==='admin'?`<a class="ib" style="color:#ffd040" href="#ajustes">${ic('cog')}</a>`:''}${USA_SB?`<button class="ib" style="color:#ffd040" onclick="sair()" title="Sair">${ic('out')}</button>`:''}</div><div class="top"><div><h1>${t}</h1>${sub?`<div class="sub">${sub}</div>`:''}</div><div class="act">${act}</div></div>`}
 function toast(t){SFX.avisa(t);const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 function bind(root){root.querySelectorAll('[data-a]').forEach(el=>{el.onclick=e=>{e.stopPropagation();const[f,...args]=el.dataset.a.split('|');SFX.acao(f,args);A[f](...args)}})}
 
