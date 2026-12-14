@@ -415,7 +415,7 @@ const SFX=(()=>{
 })();
 
 /* ---------- ATUALIZAÇÃO ---------- */
-const VERSAO='2026.12.14-7';let TEM_ATU=false;
+const VERSAO='2026.12.14-8';let TEM_ATU=false;
 function btnAtu(){return `<button class="btn ${TEM_ATU?'':'g'}" onclick="atualizar()" title="Atualizar o app" style="${TEM_ATU?'background:linear-gradient(90deg,#ffd040,#f0a800);color:#3e1332':''}">🔄<span class="hide-m">${TEM_ATU?' Nova versão!':' Atualizar'}</span>${TEM_ATU?'<span style="margin-left:4px" class="tag t-red">1</span>':''}</button>`}
 function atualizar(){if(typeof pend!=='undefined'&&pend){toast('Espera terminar de salvar…');return}try{SFX.toca('apitoSobe')}catch(e){}
  const go=()=>location.replace(location.pathname+'?v='+Date.now()+location.hash);
@@ -472,7 +472,48 @@ let COMP_IMG='';
 function lerImg(input,cb){const f=input.files&&input.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const M=900,sc=Math.min(1,M/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.62))};im.src=r.result};r.readAsDataURL(f)}
 function compPick(inp){lerImg(inp,d=>{COMP_IMG=d;const pv=document.getElementById('compPrev');if(pv)pv.innerHTML=`<img src="${d}" style="max-width:100%;max-height:180px;border-radius:10px;display:block;margin-top:8px"><button type="button" class="btn s g" style="margin-top:6px" onclick="COMP_IMG='';this.parentNode.innerHTML=''">${ic('trash')}Tirar foto</button>`})}
 async function verComp(pid){const p=S.pagamentos.find(x=>x.id===pid);if(!p)return;let img=p.comp_img&&p.comp_img!=='1'?p.comp_img:'';if(p.comp_img==='1'){toast('Abrindo comprovante…');try{img=await call('getComp',pid)}catch(e){toast('⚠️ Não abriu a foto')}}const a=S.alunos.find(x=>x.id===p.aluno);modal('Comprovante · '+esc(first(a?.nome||'')),`<div class="sm" style="margin-bottom:10px">${fmtD(p.data)} · ${brl(p.valor)} · ${esc(p.forma)}${p.por?' · lançado por '+esc(p.por):''}</div>${img?`<img src="${img}" style="width:100%;border-radius:12px;margin-bottom:10px">`:''}${p.comp_txt?`<div class="fld"><label>Texto do comprovante</label><div style="white-space:pre-wrap;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:13.5px">${esc(p.comp_txt)}</div></div>`:''}${!img&&!p.comp_txt?'<div class="empty">Sem comprovante anexado</div>':''}`,null)}
-const compIc=p=>(p.comp_img||p.comp_txt)?`<button class="ib" title="Ver comprovante" onclick="verComp('${p.id}')">${ic('img')}</button>`:'';
+const compIc=p=>`<button class="ib" title="Recibo da escola" onclick="recibo('${p.id}')">🧾</button>`+((p.comp_img||p.comp_txt)?`<button class="ib" title="Comprovante do pai" onclick="verComp('${p.id}')">${ic('img')}</button>`:'');
+/* ---------- RECIBO EM IMAGEM ---------- */
+let RECIBO_BLOB=null;
+function textoRecibo(p){const a=S.alunos.find(x=>x.id===p.aluno)||{};const prox=a.venc||'';return fillMsg(S.config.msgs.recibo,{responsavel:first(a.resp)||first(a.nome),aluno:first(a.nome),valor:brl(p.valor),pagoem:fmtD(p.data),proximo:fmtD(prox)})}
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+async function desenhaRecibo(p){const a=S.alunos.find(x=>x.id===p.aluno)||{};const t=turma(a.turma);
+ const W=1080,H=1500,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+ try{await document.fonts.load('700 40px Outfit');await document.fonts.load('400 30px Outfit')}catch(e){}
+ const F=(w,sz)=>`${w} ${sz}px Outfit, system-ui, sans-serif`;
+ // fundo azul royal com brilho
+ const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,'#0a2bb5');g.addColorStop(.6,'#061f8f');g.addColorStop(1,'#04155f');c.fillStyle=g;c.fillRect(0,0,W,H);
+ c.globalAlpha=.08;c.fillStyle='#ffd040';for(let i=0;i<14;i++){c.beginPath();c.moveTo(W/2,-200);c.arc(W/2,-200,1500,i*Math.PI/14+.03,i*Math.PI/14+.12);c.fill()}c.globalAlpha=1;
+ // estrelas
+ c.fillStyle='#ffd040';c.font=F(400,40);[[70,90],[1000,140],[120,420],[960,470],[540,60]].forEach(([x,y])=>c.fillText('★',x,y));
+ // logo
+ const lg=new Image();lg.src=LOGO;await new Promise(r=>{lg.onload=r;lg.onerror=r});c.save();rr(c,W/2-120,70,240,240,40);c.clip();c.drawImage(lg,W/2-120,70,240,240);c.restore();
+ c.textAlign='center';c.fillStyle='#ffd040';c.font=F(700,30);c.fillText('ESCOLA DE CIRCO ZUNART',W/2,360);
+ c.fillStyle='#fff';c.font=F(800,62);c.fillText('Comprovante de Pagamento',W/2,440);
+ // cartão branco
+ const cx=70,cy=490,cw=W-140,ch=820;c.fillStyle='#fff';rr(c,cx,cy,cw,ch,40);c.fill();
+ // faixa dourada
+ c.fillStyle='#f5b400';rr(c,cx,cy,cw,130,40);c.fill();c.fillRect(cx,cy+80,cw,50);
+ c.fillStyle='#3e1332';c.font=F(600,30);c.fillText('VALOR PAGO',W/2,cy+48);c.font=F(800,64);c.fillText(brl(p.valor),W/2,cy+112);
+ // linhas
+ const L=[['Aluno(a)',a.nome||'—'],['Responsável',a.resp||'—'],['Turma',t?tNome(t):'—'],['Referente ao vencimento',fmtD(p.ref)],['Pago em',fmtD(p.data)],['Forma de pagamento',p.forma||'—'],['Próximo vencimento',fmtD(a.venc)]];
+ let y=cy+200;c.textAlign='left';L.forEach(([k,v],i)=>{c.fillStyle='#6f6a8a';c.font=F(500,26);c.fillText(k.toUpperCase(),cx+50,y);c.fillStyle='#1b1733';c.font=F(700,36);let tx=String(v);while(c.measureText(tx).width>cw-100&&tx.length>4)tx=tx.slice(0,-2);if(tx!==String(v))tx+='…';c.fillText(tx,cx+50,y+44);if(i<L.length-1){c.strokeStyle='#e8e5f3';c.lineWidth=2;c.beginPath();c.moveTo(cx+50,y+68);c.lineTo(cx+cw-50,y+68);c.stroke()}y+=98});
+ // carimbo PAGO
+ c.save();c.translate(cx+cw-170,cy+330);c.rotate(-.22);c.strokeStyle='#1f9d63';c.lineWidth=7;rr(c,-120,-52,240,104,18);c.stroke();c.fillStyle='#1f9d63';c.textAlign='center';c.font=F(800,58);c.fillText('PAGO ✓',0,20);c.restore();
+ // rodapé
+ c.textAlign='center';c.fillStyle='#fff';c.font=F(600,32);c.fillText('Obrigado por fazer parte do nosso picadeiro! 💙',W/2,cy+ch+75);
+ c.fillStyle='#9fb0f0';c.font=F(400,24);c.fillText(`Recibo nº ${String(p.id).toUpperCase()} · emitido em ${fmtD(HOJE)}${p.por?' por '+p.por:''}`,W/2,cy+ch+120);
+ c.font=F(400,40);c.fillText('🎪  🤸  🎈  🤡  ✨',W/2,cy+ch+175);
+ return cv}
+async function recibo(pid){const p=S.pagamentos.find(x=>x.id===pid);if(!p)return;const txt=textoRecibo(p);const a=S.alunos.find(x=>x.id===p.aluno)||{};
+ modal('🧾 Recibo · '+esc(first(a.nome||'')),`<div id="recPrev" style="text-align:center;min-height:120px"><div class="spin"></div></div><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button type="button" class="btn wa" onclick="recCompart()">📲 Compartilhar imagem</button><button type="button" class="btn g" onclick="recCopiaImg()">${ic('copy')}Copiar imagem</button><button type="button" class="btn g" onclick="recCopiaTxt()">${ic('copy')}Copiar texto</button>${a.tel?`<a class="btn g" target="_blank" rel="noopener" href="${waLink(a.tel,txt)}">${ic('wa')}Mandar texto</a>`:''}</div><div class="fld"><label>Texto do recibo</label><textarea id="recTxt" readonly style="min-height:150px;font-size:13px">${esc(txt)}</textarea></div>`,null);
+ const cv=await desenhaRecibo(p);RECIBO_BLOB=await new Promise(r=>cv.toBlob(r,'image/png'));window.__recNome=`recibo-${(first(a.nome)||'aluno').toLowerCase()}-${p.data}.png`;
+ const pv=document.getElementById('recPrev');if(pv)pv.innerHTML=`<img src="${URL.createObjectURL(RECIBO_BLOB)}" style="width:100%;max-width:360px;border-radius:14px;box-shadow:var(--sh)">`}
+async function recCompart(){if(!RECIBO_BLOB)return;const f=new File([RECIBO_BLOB],window.__recNome||'recibo.png',{type:'image/png'});
+ try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:document.getElementById('recTxt')?.value||''});return}}catch(e){if(e.name==='AbortError')return}
+ const l=document.createElement('a');l.href=URL.createObjectURL(RECIBO_BLOB);l.download=f.name;document.body.appendChild(l);l.click();l.remove();toast('Imagem baixada ✅')}
+async function recCopiaImg(){try{await navigator.clipboard.write([new ClipboardItem({'image/png':RECIBO_BLOB})]);toast('Imagem copiada ✅ – cola no WhatsApp')}catch(e){toast('⚠️ Aqui não deu pra copiar imagem – usa Compartilhar')}}
+function recCopiaTxt(){const t=document.getElementById('recTxt').value;navigator.clipboard.writeText(t).then(()=>toast('Texto copiado ✅'),()=>{document.getElementById('recTxt').select();toast('Seleciona e copia o texto')})}
 /* ---------- PIX COPIA E COLA (BR Code) ---------- */
 function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?(c<<1)^0x1021:c<<1;c&=0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
 const tlv=(id,v)=>id+String(v.length).padStart(2,'0')+v;
@@ -719,7 +760,7 @@ const A={
  receber(id){const a=S.alunos.find(x=>x.id===id);COMP_IMG='';
   modal('Receber · '+esc(first(a.nome)),`<p class="sm" style="margin-bottom:12px">Referente ao vencimento de <b>${fmtD(a.venc)}</b>. O próximo vencimento vai pra <b>${fmtD(addMonth(a.venc||HOJE))}</b>.</p><div class="f2">${F('valor','Valor',valorAluno(a)||'','number','step="0.01" required')}${F('data','Data do pagamento',HOJE,'date')}</div><div class="fld"><label>Forma</label><div class="sel">${FORMAS.slice(0,4).map((f,i)=>`<label class="pill ${i?'':'on'}"><input type="radio" name="forma" value="${f}" ${i?'':'checked'} style="display:none" onchange="this.closest('.sel').querySelectorAll('.pill').forEach(p=>p.classList.toggle('on',p.contains(this)))">${f}</label>`).join('')}</div></div>
   <div class="fld"><label>Comprovante (opcional)</label><div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn g s" style="cursor:pointer">${ic('img')}Anexar foto/print<input type="file" accept="image/*" style="display:none" onchange="compPick(this)"></label>${pixPayload(1)?`<button type="button" class="btn g s" onclick="pixQR(${valorAluno(a)},'Pix · ${esc(first(a.nome))}')">${ic('qr')}Mostrar QR Pix</button>`:''}</div><div id="compPrev"></div></div>${FT('comp_txt','Ou cole o texto do comprovante (opcional)','')}`,
-  (d,f)=>{d.forma=f.querySelector('[name=forma]:checked').value;S.pagamentos.push({id:uid(),aluno:id,data:d.data,valor:+d.valor||0,forma:d.forma,ref:a.venc,por:USER,comp_txt:d.comp_txt||'',comp_img:COMP_IMG?'1':''});const pid_=S.pagamentos[S.pagamentos.length-1].id;if(COMP_IMG){const im=COMP_IMG;call('saveComp',pid_,im).catch(e=>toast('⚠️ A foto do comprovante não salvou: '+(e.message||e)))}COMP_IMG='';a.venc=addMonth(a.venc||HOJE);a.cobrado='';const ex={valor:brl(d.valor),pagoem:fmtD(d.data),proximo:fmtD(a.venc)};setTimeout(()=>posAcao('✅ Recebido '+brl(d.valor),`Próximo vencimento de ${esc(first(a.nome))}: <b>${fmtD(a.venc)}</b>. Quer mandar o recibo?`,waAluno(a,'recibo','Mandar recibo',ex)),50)},'Confirmar');},
+  (d,f)=>{d.forma=f.querySelector('[name=forma]:checked').value;S.pagamentos.push({id:uid(),aluno:id,data:d.data,valor:+d.valor||0,forma:d.forma,ref:a.venc,por:USER,comp_txt:d.comp_txt||'',comp_img:COMP_IMG?'1':''});const pid_=S.pagamentos[S.pagamentos.length-1].id;if(COMP_IMG){const im=COMP_IMG;call('saveComp',pid_,im).catch(e=>toast('⚠️ A foto do comprovante não salvou: '+(e.message||e)))}COMP_IMG='';a.venc=addMonth(a.venc||HOJE);a.cobrado='';const ex={valor:brl(d.valor),pagoem:fmtD(d.data),proximo:fmtD(a.venc)};setTimeout(()=>posAcao('✅ Recebido '+brl(d.valor),`Próximo vencimento de ${esc(first(a.nome))}: <b>${fmtD(a.venc)}</b>. Quer mandar o recibo?`,`<button type="button" class="btn" onclick="recibo('${pid_}')">🧾 Recibo em imagem</button>`+waAluno(a,'recibo','Mandar recibo',ex)),50)},'Confirmar');},
  desfazerPag(pid){const p=S.pagamentos.find(x=>x.id===pid),a=S.alunos.find(x=>x.id===p.aluno);if(a)a.venc=p.ref;S.pagamentos=S.pagamentos.filter(x=>x.id!==pid);save();render();toast('Pagamento desfeito')},
  novaTurma(){modal('Nova turma',`<div class="f2">${FS('faixa','Faixa',['04–06','07–09','10–13','14–17','Adulto'])}${F('ano','Ano',ANOS().slice(-1)[0]||HOJE.slice(0,4))}${F('cap','Limite de alunos',12,'number')}</div><div class="f2">${F('dias','Dias','Seg/Qua')}${F('hora','Horário','09:10','time')}</div>`,d=>{S.turmas.push({id:'t'+uid(),faixa:d.faixa,dias:d.dias,hora:d.hora,cap:+d.cap||12,ano:d.ano})})},
  editTurma(id){const t=turma(id);modal('Editar turma',`<div class="f2">${FS('faixa','Faixa',['04–06','07–09','10–13','14–17','Adulto'],t.faixa)}${F('ano','Ano',t.ano||'')}${F('cap','Limite de alunos',t.cap,'number')}</div><div class="f2">${F('dias','Dias',t.dias)}${F('hora','Horário',t.hora,'time')}</div>`,d=>{Object.assign(t,{faixa:d.faixa,dias:d.dias,hora:d.hora,cap:+d.cap||12,ano:d.ano})},'Salvar',alunosT(id).length?'':`<button type="button" class="btn g" style="margin-right:auto;color:var(--red)" data-a="delTurma|${id}">${ic('trash')}Excluir</button>`)},
