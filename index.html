@@ -353,7 +353,7 @@ let carregado=false;
 function carregar(){call('getAll').then(d=>{
   TBL.forEach(t=>S[t]=(d[t]||[]).filter(r=>{const ok=ID_RE.test(String(r.id||''));if(!ok)console.warn('registro ignorado (id inválido)',t);return ok}).map(r=>des(t,r)));
   const c={};(d.config||[]).forEach(r=>{try{c[r.id]=JSON.parse(r.valor)}catch(e){c[r.id]=r.valor}});
-  S.config={escola:'Zunart',...(PAPEL==='admin'?{valorPadrao:0,pix:''}:{}),diasAntes:0,taxaCartao:7.5,...c};if(PAPEL!=='admin')CFG_ADMIN.forEach(k=>delete S.config[k]);S.config.msgs={...DEF_MSG,...(c.msgs||{})};
+  S.config={escola:'Zunart',...(PAPEL==='admin'?{valorPadrao:0,pix:''}:{}),diasAntes:0,taxaCartao:7.5,...c};if(PAPEL!=='admin')CFG_ADMIN.forEach(k=>delete S.config[k]);S.config.msgs={...DEF_MSG,...(c.msgs||{})};/* textos da config sempre como texto (ex.: chave Pix só com números gravada como número derrubava a tela) */['pix','pixNome','pixCidade','escola'].forEach(k=>{if(S.config[k]!=null&&typeof S.config[k]!=='string')S.config[k]=String(S.config[k])});
   USER=d.__user||'';URL_PLAN=d.__url||'';snapshot();try{fixosAuto()}catch(e){}document.getElementById('load')?.remove();carregado=true;if(PAPEL!=='admin'&&['financeiro','ajustes','cobrancas'].includes(location.hash.slice(1)))location.hash='inicio';route();
  }).catch(e=>{if(carregado){toast('⚠️ Sem conexão – tentando de novo');return}const L=document.getElementById('load');if(!L)return;L.innerHTML=`<div class="lc"><b>Não consegui abrir os dados</b><p>${esc(e.message||e)}</p><button class="btn" onclick="location.reload()">Tentar de novo</button>${USA_SB?'<button class="btn g" style="margin-top:8px" onclick="sair()">Sair / trocar usuário</button>':''}</div>`})}
 /* atualiza quando volta pro app (outro aparelho pode ter lançado algo) */
@@ -453,7 +453,7 @@ const SFX=(()=>{
 })();
 
 /* ---------- ATUALIZAÇÃO ---------- */
-const VERSAO='2026.12.15-4';let TEM_ATU=false;
+const VERSAO='2026.12.15-5';let TEM_ATU=false;
 function btnAtu(){return `<button class="btn ${TEM_ATU?'':'g'}" onclick="atualizar()" title="Atualizar o app" style="${TEM_ATU?'background:linear-gradient(90deg,#ffd040,#f0a800);color:#3e1332':''}">🔄<span class="hide-m">${TEM_ATU?' Nova versão!':' Atualizar'}</span>${TEM_ATU?'<span style="margin-left:4px" class="tag t-red">1</span>':''}</button>`}
 function atualizar(){if(typeof pend!=='undefined'&&pend){toast('Espera terminar de salvar…');return}try{SFX.toca('apitoSobe')}catch(e){}
  const go=()=>location.replace(location.pathname+'?v='+Date.now()+location.hash);
@@ -592,8 +592,8 @@ function recCopiaTxt(){const t=document.getElementById('recTxt').value;navigator
 /* ---------- PIX COPIA E COLA (BR Code) ---------- */
 function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?(c<<1)^0x1021:c<<1;c&=0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
 const tlv=(id,v)=>id+String(v.length).padStart(2,'0')+v;
-const semAc=t=>(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,'').toUpperCase().trim();
-function pixChave(){let k=(S.config.pix||'').trim();if(!k)return'';if(k.includes('@'))return k.toLowerCase();const d=k.replace(/\D/g,'');if(/^[0-9a-f]{8}-/i.test(k))return k.toLowerCase();if(k.startsWith('+'))return '+'+d;if(/[.\-\/]/.test(k)&&(d.length===11||d.length===14))return d;return k}
+const semAc=t=>String(t??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9 ]/g,'').toUpperCase().trim();
+function pixChave(){let k=String(S.config.pix??'').trim();if(!k)return'';if(k.includes('@'))return k.toLowerCase();const d=k.replace(/\D/g,'');if(/^[0-9a-f]{8}-/i.test(k))return k.toLowerCase();if(k.startsWith('+'))return '+'+d;if(/[.\-\/]/.test(k)&&(d.length===11||d.length===14))return d;return k}
 function pixPayload(valor,txid){const k=pixChave(),n=semAc(S.config.pixNome).slice(0,25),c=semAc(S.config.pixCidade).slice(0,15);if(!k||!n||!c)return'';
  let p=tlv('00','01')+tlv('26',tlv('00','br.gov.bcb.pix')+tlv('01',k))+tlv('52','0000')+tlv('53','986')+(valor>0?tlv('54',(+valor).toFixed(2)):'')+tlv('58','BR')+tlv('59',n)+tlv('60',c)+tlv('62',tlv('05',(txid||'***').replace(/[^A-Za-z0-9]/g,'').slice(0,25)||'***'))+'6304';return p+crc16(p)}
 function qrEm(box,pl,valor){box.innerHTML='';const w=document.createElement('div');w.style.cssText='text-align:center';const q=document.createElement('div');q.style.cssText='background:#fff;padding:14px;border-radius:14px;display:inline-block';
