@@ -1,0 +1,4 @@
+FALHOU caixa · despesa própria da receita extra (sem gasto) sai do caixa do mês; gasto vinculado conta uma vez · {'c': 7000, 'pago': 9900, 'ext': None, 'saiu': None}
+FALHOU caixa · "Caixa do mês" do Início = entradas − saídas pela mesma regra do banco · ('-R$\xa029,00 ', 70.0)
+FALHOU caixa · cartão "entrou" mostra também Eventos e Receitas extras (a soma bate com o total) · Mensal. R$ 0,00 · Parceiros R$ 50,00
+47/50 testes da auditoria no app passaram

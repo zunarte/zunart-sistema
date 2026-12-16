@@ -1,0 +1,66 @@
+(sem arquivo ainda: 20261218_grade_2027_regras.sql )
+FALHOU preço 1x = R$ 99 (até 13 e 14+) · {'irmao': 12000, 'matricula': 9000, 'rematricula': None, 'mens_1x_ate13': 10000, 'mens_2x_ate13': 15000, 'mens_1x_14mais': 10000, 'mens_2x_14mais': 15000, 'acrescimo_cartao': 750}
+FALHOU preço 2x = R$ 149 (até 13 e 14+)
+FALHOU matrícula = R$ 89 por aluno
+FALHOU irmãos 2x: dois = R$ 125 e três = R$ 109,90 (dois valores, não um só)
+FALHOU sem rematrícula anual na tabela
+FALHOU aula avulsa = R$ 30
+PASSOU cartão +R$ 7,50 por pagamento
+FALHOU irmãos · dois irmãos no 2x: R$ 125 cada · ('ERRO', "('erro', '42883', 'function public.fin_regra_irmao(smallint, smallint, smallint, smallint, smallint, smallint) does not exist')")
+FALHOU irmãos · dois irmãos, este no 1x: R$ 99 · ('ERRO', "('erro', '42883', 'function public.fin_regra_irmao(smallint, smallint, smallint, smallint, smallint, smallint) does not exist')")
+FALHOU irmãos · dois irmãos, este no 2x e o outro no 1x: R$ 125 · ('ERRO', "('erro', '42883', 'function public.fin_regra_irmao(smallint, smallint, smallint, smallint, smallint, smallint) does not exist')")
+FALHOU irmãos · três no 2x: R$ 109,90 cada · ('ERRO', "('erro', '42883', 'function public.fin_regra_irmao(smallint, smallint, smallint, smallint, smallint, smallint) does not exist')")
+FALHOU irmãos · um no 1x e dois no 2x: o do 2x paga R$ 109,90 · ('ERRO', "('erro', '42883', 'function public.fin_regra_irmao(smallint, smallint, smallint, smallint, smallint, smallint) does not exist')")
+FALHOU irmãos · um no 1x e dois no 2x: o do 1x paga R$ 99 · ('ERRO', "('erro', '42883', 'function public.fin_regra_irmao(smallint, smallint, smallint, smallint, smallint, smallint) does not exist')")
+FALHOU irmãos · dois no 1x e um no 2x: revisão do admin (não adivinha) · ('ERRO', "('erro', '42883', 'function public.fin_regra_irmao(smallint, smallint, smallint, smallint, smallint, smallint) does not exist')")
+FALHOU irmãos · quatro ou mais: sem regra automática · ('ERRO', "('erro', '42883', 'function public.fin_regra_irmao(smallint, smallint, smallint, smallint, smallint, smallint) does not exist')")
+FALHOU irmãos · sem irmão: R$ 149 · ('ERRO', "('erro', '42883', 'function public.fin_regra_irmao(smallint, smallint, smallint, smallint, smallint, smallint) does not exist')")
+FALHOU desconto nunca aumenta (irmão > plano)
+FALHOU dia 10 caindo no domingo → segunda (2027-01-10 → 11) · 2027-01-10
+FALHOU dia 31 em fevereiro → último dia (28) e, sendo domingo, 1º/03 · 2027-02-28
+PASSOU ano bissexto: dia 30 em fev/2028 → 29/02 (terça)
+FALHOU feriado configurado em 1º/jan (sexta) → segunda 04/01 · 2027-01-01
+FALHOU feriados consecutivos (08 e 09/03) → 10/03 · 2027-03-08
+PASSOU recesso da escola NÃO move vencimento
+PASSOU virada de ano: dez/2026 dia 31 (quinta) fica 31/12
+PASSOU dia original preservado para a competência seguinte (mar/2027 dia 31 → 31/03)
+FALHOU grade 2027: 11 grupos e 20 sessões semanais, cap 12, 50 min · (('ERRO', "('erro', '42883', 'function public.zunart_criar_grade(integer) does not exist')"), 0, 0)
+PASSOU grade 2027 não mexe na turma de 2026
+FALHOU grade repetida não duplica
+PASSOU 12ª vaga (1x na segunda) entra
+FALHOU 13ª vaga no 2x é barrada pelo banco (segunda lotada) · ('ok', 1)
+PASSOU 1x na quarta ainda entra (a quarta tem vaga)
+FALHOU quarta lotada: barra · ('ok', 1)
+FALHOU sexta (Adultos) só aceita 1x
+FALHOU 4 cadastros disputando a última vaga: só 1 entra · [('ok', 1), ('ok', 1), ('ok', 1), ('ok', 1)]
+PASSOU experimental ocupa a 12ª vaga na data (terça 02/02)
+FALHOU outra experimental na mesma data: barrada (lotada)
+PASSOU experimental em quinta (outra data) entra
+FALHOU matrícula regular barrada enquanto a data reservada está cheia
+PASSOU experimental remarcada (não compareceu) libera a data
+FALHOU experimental em data que não é dia da turma: recusada
+FALHOU aula avulsa ocupa vaga só na data · ('ok', 1)
+PASSOU aula avulsa não cria matrícula nem contrato
+PASSOU experimental convertida em matrícula ocupa 1 vaga (não 2)
+PASSOU alunos de 2026 continuam na turma de 2026 (sem transferência)
+FALHOU segunda experimental realizada da mesma pessoa é recusada
+FALHOU trancamento: nada é gerado nos meses seguintes, sem prazo · ('ERRO', "('erro', '42883', 'function public.zunart_trancar(unknown, unknown) does not exist')")
+FALHOU trancamento: valores já lançados continuam
+FALHOU trancamento NÃO libera a vaga
+FALHOU retorno do trancamento: matrícula + mensalidade de novo · ('ERRO', "('erro', '42883', 'function public.zunart_destrancar(unknown) does not exist')")
+FALHOU receita extra criada com parcelas (contratado R$ 2.000) · ('ERRO', "('erro', '42883', 'function public.fin_extra_salvar(jsonb) does not exist')")
+FALHOU recebimento parcial: contratado ≠ recebido; saldo correto; repetir não duplica · ([], ('ERRO', "('erro', '42883', 'function public.fin_extra_receber(unknown, integer, unknown, unknown, unknown) does not exist')"), ('ERRO', "('erro', '42883', 'function public.fin_extra_receber(unknown, integer, unknown, unknown, unknown)
+FALHOU estorno parcial reduz o recebido e mantém histórico
+Traceback (most recent call last):
+  File "/home/claude/zunart-sistema/tests/db/test_2027.py", line 212, in <module>
+    main()
+    ~~~~^^
+  File "/home/claude/zunart-sistema/tests/db/test_2027.py", line 185, in main
+    p2 = q("select p.id from fin_extra_parcelas p join fin_extras e on e.id=p.extra_id where e.evento_ref='ev1'")
+  File "/home/claude/zunart-sistema/tests/db/test_2027.py", line 41, in q
+    cur = c.execute(sql, args); return cur.fetchall() if cur.description else cur.rowcount
+  File "/usr/local/lib/python3.13/site-packages/psycopg/connection.py", line 316, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.UndefinedTable: relation "fin_extra_parcelas" does not exist
+LINE 1: select p.id from fin_extra_parcelas p join fin_extras e on e...
+                         ^

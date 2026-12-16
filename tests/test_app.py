@@ -2,6 +2,11 @@
 Rodar: python3 tests/test_app.py   (não acessa produção)"""
 import http.server, threading, functools, os, sys, json, re, time
 from playwright.sync_api import sync_playwright
+
+def clk(p, sel='#ov .ft .btn:not(.g)'):
+    """Clica em Salvar; se abriu a REVISÃO FINAL da matrícula (2026.12.16-4), confirma (mesmo fluxo de quem usa o app)."""
+    p.click(sel)
+    if p.query_selector('#ov .revFinal'): p.click(sel)
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 H=functools.partial(http.server.SimpleHTTPRequestHandler,directory=ROOT)
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -65,7 +70,7 @@ with sync_playwright() as pw:
     b,p,errs=abre(pw)
     ev(p,"A.receber('a1')");tick(p)
     p.fill('#ov [name=valor]','150,00');p.fill('#ov [name=comp_txt]','texto ficticio do comprovante')
-    ev(p,"__mock.fail=true");p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    ev(p,"__mock.fail=true");clk(p);tick(p,800)
     ok('falha de rede: formulário continua aberto',p.is_visible('#ov form [name=valor]'))
     ok('falha de rede: mostra erro e mantém o que foi digitado',p.is_visible('#ov .erroForm') and p.input_value('#ov [name=comp_txt]')=='texto ficticio do comprovante')
     ok('falha de rede: nada gravado e sem "Recebido"',len([x for x in db(p,'pagamentos') if x['aluno']=='a1'])==1 and 'Recebido' not in p.inner_text('body'))
@@ -82,9 +87,9 @@ with sync_playwright() as pw:
     # ---------- resposta perdida (banco gravou, resposta falhou) ----------
     b,p,errs=abre(pw)
     ev(p,"A.receber('a1')");tick(p);p.fill('#ov [name=valor]','150')
-    ev(p,"__mock.lost=true");p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    ev(p,"__mock.lost=true");clk(p);tick(p,800)
     ok('resposta perdida: formulário fica aberto com erro',p.is_visible('#ov .erroForm'))
-    ev(p,"__mock.lost=false");p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    ev(p,"__mock.lost=false");clk(p);tick(p,800)
     pg=[x for x in db(p,'pagamentos') if x['aluno']=='a1']
     ok('resposta perdida + retry: não duplica a baixa',len(pg)==2,len(pg))
     b.close()
@@ -93,15 +98,15 @@ with sync_playwright() as pw:
     b,p,errs=abre(pw)
     ev(p,"A.receber('a1')");tick(p)
     for v,nome in [('-10','negativo'),('0','zero'),('abc','texto')]:
-        p.fill('#ov [name=valor]',v);p.click('#ov .ft .btn:not(.g)');tick(p)
+        p.fill('#ov [name=valor]',v);clk(p);tick(p)
         ok(f'Recebi recusa valor {nome}',p.is_visible('#ov .erroCampo') and len([x for x in db(p,'pagamentos') if x['aluno']=='a1'])==1)
-    p.fill('#ov [name=valor]','100,00');p.click('#ov .ft .btn:not(.g)');tick(p)
+    p.fill('#ov [name=valor]','100,00');clk(p);tick(p)
     erro=p.inner_text('#ov .erroCampo') if p.query_selector('#ov .erroCampo') else ''
     pa1=[x for x in db(p,'pagamentos') if x['aluno']=='a1']
     ok('Recebi parcial: recusado com mensagem clara',p.is_visible('#ov .erroCampo') and 'não aceita pagamento parcial' in erro,erro)
     ok('Recebi parcial: nenhuma baixa gravada e vencimento não avança (memória e banco)',len(pa1)==1 and ev(p,"S.alunos.find(a=>a.id==='a1').venc")=='2026-12-10' and fin(p,'a1').get('venc')=='2026-12-10')
     ok('Recebi parcial: não existe mais opção de quitar',p.query_selector('#ov [name=quitar]') is None and p.query_selector('#parcBox') is None)
-    p.fill('#ov [name=valor]','150');p.fill('#ov [name=data]','2027-01-05');p.click('#ov .ft .btn:not(.g)');tick(p)
+    p.fill('#ov [name=valor]','150');p.fill('#ov [name=data]','2027-01-05');clk(p);tick(p)
     ok('Recebi recusa data futura',p.is_visible('#ov .erroCampo') and len([x for x in db(p,'pagamentos') if x['aluno']=='a1'])==1)
     b.close()
 
@@ -120,7 +125,7 @@ with sync_playwright() as pw:
     ok('desfazer baixa antiga é bloqueado',"Não dá pra desfazer" in p.inner_text('#ov'))
     ev(p,"closeM()");ev(p,"A.desfazerPag('p2')");tick(p)
     ok('desfazer a última pede confirmação com aluno, valor e referência','Bruno' in p.inner_text('#ov') and '15/11/2026' in p.inner_text('#ov'))
-    p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    clk(p);tick(p,800)
     ok('desfazer a última: vencimento volta e baixa some',ev(p,"S.alunos.find(a=>a.id==='a2').venc")=='2026-11-15' and not [x for x in db(p,'pagamentos') if x['id']=='p2'])
     b.close()
 
@@ -134,7 +139,7 @@ with sync_playwright() as pw:
     # ---------- dia 31: jan → fev → mar pelo fluxo Recebi ----------
     b,p,errs=abre(pw,hora='2027-02-01T10:00:00-03:00')
     for esperado in ['2027-02-28','2027-03-31']:
-        ev(p,"A.receber('a3')");tick(p);p.fill('#ov [name=valor]','200');p.click('#ov .ft .btn:not(.g)');tick(p,800);ev(p,"closeM()")
+        ev(p,"A.receber('a3')");tick(p);p.fill('#ov [name=valor]','200');clk(p);tick(p,800);ev(p,"closeM()")
         ok(f'Recebi com dia 31 → {esperado}',ev(p,"S.alunos.find(a=>a.id==='a3').venc")==esperado,ev(p,"S.alunos.find(a=>a.id==='a3').venc"))
     ok('parceiro dia 31 em fevereiro usa 28/02',ev(p,"diaMes('2027-02',S.parceiros[0].dia)")=='2027-02-28')
     b.close()
@@ -163,14 +168,14 @@ with sync_playwright() as pw:
     # ---------- turma cheia ----------
     b,p,errs=abre(pw)
     ev(p,"A.novoAluno('t1')");tick(p);p.fill('#ov [name=nome]','Novo Ficticio');p.select_option('#ov [name=turma]','t1')
-    n0=len(db(p,'alunos'));p.click('#ov .ft .btn:not(.g)');tick(p)
+    n0=len(db(p,'alunos'));clk(p);tick(p)
     ok('matrícula em turma lotada é bloqueada',len(db(p,'alunos'))==n0 and 'lotada' in p.inner_text('#ov'))
-    p.select_option('#ov [name=turma]','');p.click('#ov .ft .btn:not(.g)');tick(p)
+    p.select_option('#ov [name=turma]','');clk(p);tick(p)
     ok('matrícula exige escolher a turma',len(db(p,'alunos'))==n0 and 'Escolha a turma' in p.inner_text('#ov .erroCampo'))
     ok('autorização de imagem começa desmarcada',not p.is_checked('#ov [name=imagem]'))
-    p.fill('#ov [name=tel]','991234567');p.select_option('#ov [name=turma]','t2');p.click('#ov .ft .btn:not(.g)');tick(p)
+    p.fill('#ov [name=tel]','991234567');p.select_option('#ov [name=turma]','t2');clk(p);tick(p)
     ok('telefone sem DDD é recusado no cadastro','DDD' in p.inner_text('#ov'))
-    p.fill('#ov [name=tel]','(11) 99123-4567');p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    p.fill('#ov [name=tel]','(11) 99123-4567');clk(p);tick(p,800)
     ok('matrícula em turma com vaga funciona e só então confirma',len(db(p,'alunos'))==n0+1 and 'Matrícula feita' in p.inner_text('#ov'))
     ev(p,"closeM()")
     ev(p,"(()=>{const a=S.alunos.find(a=>a.id==='a3');a.ativo=false;a.turma='t1'})()");ev(p,"A.reativar('a3')");tick(p)
@@ -238,7 +243,10 @@ with sync_playwright() as pw:
     ok('equipe: menu rápido sem Receber','Receber' not in p.inner_text('#ov'))
     ev(p,"closeM()");ev(p,"A.editAluno('a1')");tick(p)
     ok('equipe: editar aluno sem valor/vencimento/isento',p.query_selector('#ov [name=valor]') is None and p.query_selector('#ov [name=venc]') is None)
-    ev(p,"closeM()");ev(p,"A.chamada('t1')");tick(p);p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    ev(p,"closeM()");ev(p,"A.chamada('t1')");tick(p);clk(p);tick(p,800)
+    # 2026-12-16 (redesign): a chamada nova começa SEM registro (ausência de registro ≠ falta); salvar com gente sem registro pede confirmação
+    ok('equipe: chamada com aluno sem registro pede confirmação antes de salvar','sem registro' in p.inner_text('#ov') and not any(x['id']=='t1_2026-12-15' for x in db(p,'chamadas')))
+    p.click('#ov #chTodos');tick(p);clk(p);tick(p,800)
     ok('equipe: continua fazendo chamada',any(x['id']=='t1_2026-12-15' for x in db(p,'chamadas')))
     ok('equipe: sem erros de JS',not errs,errs)
     b.close()
@@ -249,23 +257,23 @@ with sync_playwright() as pw:
     ok('admin: ficha carrega mensalidade/vencimento vindos de alunosFin',ev(p,"(()=>{const a=S.alunos.find(a=>a.id==='a1');return a.valor===150&&a.venc==='2026-12-10'})()"))
     ok('admin: aluno no formato antigo (financeiro na ficha) continua lido',ev(p,"S.alunos.find(a=>a.id==='a2').venc")=='2026-12-15')
     n0=len(ev(p,"__mock.calls.filter(c=>c==='dados:upsert')"))
-    ev(p,"A.receber('a1')");tick(p);p.fill('#ov [name=valor]','150');p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    ev(p,"A.receber('a1')");tick(p);p.fill('#ov [name=valor]','150');clk(p);tick(p,800)
     a1=[x for x in db(p,'alunos') if x['id']=='a1'][0]
     ok('admin baixa: vencimento novo vai para alunosFin',fin(p,'a1').get('venc')=='2027-01-10',fin(p,'a1'))
     ok('admin baixa: linha da ficha sai sem campos financeiros',not any(k in a1 for k in FINK),a1)
     ok('admin baixa: ficha, financeiro e pagamento no mesmo envio',len(ev(p,"__mock.calls.filter(c=>c==='dados:upsert')"))==n0+1)
-    ev(p,"closeM()");ev(p,"A.editAluno('a2')");tick(p);p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    ev(p,"closeM()");ev(p,"A.editAluno('a2')");tick(p);clk(p);tick(p,800)
     a2=[x for x in db(p,'alunos') if x['id']=='a2'][0]
     ok('admin: salvar aluno antigo migra o financeiro para alunosFin',fin(p,'a2').get('venc')=='2026-12-15' and not any(k in a2 for k in FINK),(a2,fin(p,'a2')))
     b.close()
     b,p,errs=abre(pw,email='equipe@teste.local')
     al=ev(p,"JSON.stringify(S.alunos.find(a=>a.id==='a1'))")
     ok('equipe: app não recebe alunosFin (sem valor e sem vencimento na memória)',ev(p,"(()=>{const a=S.alunos.find(a=>a.id==='a1');return !a.venc&&a.valor==null&&!a.dia&&!a.cobrado&&!a.isento})()"),al)
-    ev(p,"A.editAluno('a1')");tick(p);p.fill('#ov [name=nome]','Ana Ficticia Editada');p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    ev(p,"A.editAluno('a1')");tick(p);p.fill('#ov [name=nome]','Ana Ficticia Editada');clk(p);tick(p,800)
     a1=[x for x in db(p,'alunos') if x['id']=='a1'][0]
     ok('equipe edita ficha: salva sem campos financeiros e sem tocar no financeiro',a1['nome']=='Ana Ficticia Editada' and not any(k in a1 for k in FINK) and fin(p,'a1').get('venc')=='2026-12-10',(a1,fin(p,'a1')))
     ev(p,"closeM()");ev(p,"A.novoAluno('t2')");tick(p)
-    p.fill('#ov [name=nome]','Matricula Equipe');p.select_option('#ov [name=turma]','t2');p.fill('#ov [name=tel]','(11) 95555-5555');p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    p.fill('#ov [name=nome]','Matricula Equipe');p.select_option('#ov [name=turma]','t2');p.fill('#ov [name=tel]','(11) 95555-5555');clk(p);tick(p,800)
     ok('equipe matricula aluno pelo formulário (sem campo de vencimento)',any(x.get('nome')=='Matricula Equipe' for x in db(p,'alunos')) and 'Matrícula feita' in p.inner_text('#ov'))
     ok('equipe: sem erros de JS na ficha',not errs,errs)
     b.close()
@@ -276,7 +284,7 @@ with sync_playwright() as pw:
     ok('equipe: configuração operacional (mensagens, nome da escola) carregada',ev(p,"!!S.config.msgs.boasvindas&&!!S.config.escola"))
     tudo=ev(p,"JSON.stringify({c:S.config,s:SNAP.config,m:Object.keys(S.config.msgs).map(k=>msgAluno(S.alunos[0],k))})")
     ok('equipe: chave Pix e mensalidade padrão não aparecem em config, snapshot nem mensagens prontas','teste@pix.local' not in tudo and 'valorPadrao' not in tudo,tudo[:300])
-    ev(p,"A.editAluno('a1')");tick(p);p.fill('#ov [name=nome]','Ana Ficticia Dois');p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    ev(p,"A.editAluno('a1')");tick(p);p.fill('#ov [name=nome]','Ana Ficticia Dois');clk(p);tick(p,800)
     env=ev(p,"__mock.ups")
     ok('equipe: salvar ficha não envia configuração nem alunosFin',len(env)>0 and not any(r.get('tabela') in ('config','alunosFin') for r in env) and [x for x in db(p,'alunos') if x['id']=='a1'][0]['nome']=='Ana Ficticia Dois')
     ok('equipe: valores da escola intactos no banco',ev(p,"__mock.db.dados.filter(r=>r.tabela==='config'&&['valorPadrao','pix'].includes(r.id)).map(r=>r.dados).join('|')")=='150|teste@pix.local')
@@ -304,16 +312,16 @@ with sync_playwright() as pw:
     # ---------- recusas do banco (travas da migração 20261215) ----------
     b,p,errs=abre(pw)
     ev(p,"""__mock.fail={code:'23505',message:'duplicate key value violates unique constraint "dados_pagamento_parcela_uniq"'}""")
-    ev(p,"A.receber('a1')");tick(p);p.fill('#ov [name=valor]','150');p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    ev(p,"A.receber('a1')");tick(p);p.fill('#ov [name=valor]','150');clk(p);tick(p,800)
     t=p.inner_text('#ov .erroForm') if p.query_selector('#ov .erroForm') else ''
     ok('baixa recusada pelo banco (parcela já paga): aviso claro e vencimento não avança','já foi recebida' in t and ev(p,"S.alunos.find(a=>a.id==='a1').venc")=='2026-12-10',t)
     ev(p,"closeM()");ev(p,"""__mock.fail={code:'P0001',message:'ZUNART_TURMA_LOTADA: turma t2 com 5 de 5 vagas ocupadas'}""")
     n0=len(ev(p,"S.alunos"))
-    ev(p,"A.novoAluno('t2')");tick(p);p.fill('#ov [name=nome]','Corrida Ficticia');p.select_option('#ov [name=turma]','t2');p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    ev(p,"A.novoAluno('t2')");tick(p);p.fill('#ov [name=nome]','Corrida Ficticia');p.select_option('#ov [name=turma]','t2');clk(p);tick(p,800)
     t=p.inner_text('#ov .erroForm') if p.query_selector('#ov .erroForm') else ''
     ok('matrícula recusada pelo banco (lotou): aviso claro, nada entra na lista','turma lotou' in t and len(ev(p,"S.alunos"))==n0,t)
     ev(p,"closeM()");ev(p,"""__mock.fail={code:'P0001',message:'ZUNART_APP_DESATUALIZADO: linha de aluno não aceita campos financeiros'}""")
-    ev(p,"A.editAluno('a1')");tick(p);p.click('#ov .ft .btn:not(.g)');tick(p,800)
+    ev(p,"A.editAluno('a1')");tick(p);clk(p);tick(p,800)
     t=p.inner_text('#ov .erroForm') if p.query_selector('#ov .erroForm') else ''
     ok('recusa de app desatualizado: pede pra atualizar','versão antiga' in t,t)
     ok('recusas do banco: sem erros de JS',not errs,errs)

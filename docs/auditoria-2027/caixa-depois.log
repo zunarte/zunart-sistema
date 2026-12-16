@@ -1,0 +1,4 @@
+PASSOU caixa · despesa própria da receita extra (sem gasto) sai do caixa do mês; gasto vinculado conta uma vez
+PASSOU caixa · "Caixa do mês" do Início = entradas − saídas pela mesma regra do banco
+PASSOU caixa · cartão "entrou" mostra também Eventos e Receitas extras (a soma bate com o total)
+50/50 testes da auditoria no app passaram

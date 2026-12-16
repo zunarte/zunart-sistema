@@ -1,0 +1,7 @@
+FALHOU H2 · despesa repetida com a mesma chave (timeout) grava uma vez só · (('erro', '42883', 'function public.fin_extra_despesa(uuid, unknown, integer, unknown, unknown, unknown) does not exist'), ('erro', '42883', 'function public.fin_extra_despesa(uuid, unknown, integer, unknown, unknown, unknown) does not exist'))
+FALHOU H2 · mesma chave com valor diferente é recusada · ('erro', '42883', 'function public.fin_extra_despesa(uuid, unknown, integer, unknown, unknown, unknown) does not exist')
+FALHOU H2 · despesa sem chave de operação é recusada (não dá para repetir com segurança) · 68b6585f-1c50-4e06-8c2f-2e588134a1bf
+FALHOU H2 · 4 toques simultâneos = 1 despesa · [('erro', '42883', 'function public.fin_extra_despesa(uuid, unknown, integer, unknown, unknown, unknown) does not exist'), ('erro', '42883', 'function public.fin_extra_despesa(uuid, unknown, integer, unknown, unknown, unknown) does not exist'), ('erro', '42883', 'function public.fin_extra_despesa(uuid, unknown, integer, unknown, unknown, unknown) does not exist'), ('erro', '42883', 'function publi
+PASSOU H2 · despesa apontando para gasto já vinculado não conta duas vezes
+FALHOU H2 · despesa em receita inexistente recusada com mensagem clara · ('erro', '42883', 'function public.fin_extra_despesa(uuid, unknown, integer, unknown, unknown, unknown) does not exist')
+Traceback (most recent call last):

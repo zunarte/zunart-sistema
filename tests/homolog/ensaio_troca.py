@@ -1,6 +1,7 @@
 """Ensaio da troca e da reversão coordenadas (CHROMIUM, não iPad), com Auth + PostgREST locais.
 
-Versão anterior = index.html do commit publicado (HEAD, 2026.12.15-3). Versão nova = index.html do workspace.
+Versão anterior = index.html do commit ec78247 (2026.12.15-3, antes da migração 20261215). Versão nova = index.html do
+workspace (com o banco SEM a migração 20261216 ela roda no modo anterior: confere que o app novo é compatível).
 O servidor local serve uma das duas; a troca acontece trocando o arquivo servido, como faria o GitHub Pages.
 Sequência: app antigo aberto → migração → gravação da aba antiga → app novo publicado → aviso e botão
 Atualizar → app novo → rollback do banco + volta do app → reaplica a migração (estado final corrigido).
@@ -13,7 +14,7 @@ import homologar as H
 
 RAIZ = H.RAIZ
 SERVIDA = {'html': ''}
-ANTIGA = subprocess.run(['git', '-C', RAIZ, 'show', 'HEAD:index.html'], capture_output=True, text=True, check=True).stdout
+ANTIGA = subprocess.run(['git', '-C', RAIZ, 'show', os.environ.get('ENSAIO_ANTIGA', 'ec78247') + ':index.html'], capture_output=True, text=True, check=True).stdout
 NOVA = open(os.path.join(RAIZ, 'index.html'), encoding='utf-8').read()
 V = lambda s: re.search(r"const VERSAO='([^']+)'", s).group(1)
 

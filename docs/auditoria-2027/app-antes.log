@@ -1,0 +1,46 @@
+FALHOU B · "Rematrícula" fora dos tipos de cobrança
+PASSOU B · Ajustes sem "Taxa de rematrícula"
+FALHOU B · aviso de continuidade é "revisão de turma sem taxa" (não rematrícula)
+FALHOU B · assistente diz que não existe rematrícula · {'t': '1 rematrícula(s) pendente(s):', 'html': '<button type="button" class="asres" data-a="verAluno|a1"><span class="avw" data-mini=""><div class="av" style="background:#2f7de1">AF</div></span><span><b>Ana Ficticia</b><small>turma de 2025</small></span></button>'}
+FALHOU E · experimental/avulsa pela grade futura começam no ano da turma (não em HOJE) · ERRO:Page.evaluate: ReferenceError: primeiraData is not defined
+FALHOU E · morador da cidade-base não faz avulsa
+FALHOU E · avulsa em feriado recusada
+Traceback (most recent call last):
+  File "/tmp/backup-base/zunart-pre-auditoria-1628/tests/test_auditoria_app.py", line 89, in <module>
+    main()
+    ~~~~^^
+  File "/tmp/backup-base/zunart-pre-auditoria-1628/tests/test_auditoria_app.py", line 36, in main
+    ev('closeM()'); ev("A.novaAvulsa({turma:'t2',data:'2026-12-17'})"); tick(); p.fill('#ov [name=nome]', 'Menor Ficticio'); p.fill('#ov [name=cidade]', 'Outra'); p.fill('#ov [name=nasc]', '2015-03-03'); p.click('#ov .ft .btn:not(.g)'); tick(300)
+                                                                                                                                                                   ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/sync_api/_generated.py", line 11332, in fill
+    self._sync(
+    ~~~~~~~~~~^
+        self._impl_obj.fill(
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<6 lines>...
+        )
+        ^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_sync_base.py", line 115, in _sync
+    return task.result()
+           ~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_page.py", line 940, in fill
+    return await self._main_frame.fill(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 637, in fill
+    await self._fill(**locals_to_params(locals()))
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_frame.py", line 649, in _fill
+    await self._channel.send("fill", self._timeout, locals_to_params(locals()))
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/playwright/_impl/_connection.py", line 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.TimeoutError: Page.fill: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator("#ov [name=nasc]")
+

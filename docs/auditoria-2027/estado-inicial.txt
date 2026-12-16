@@ -1,0 +1,85 @@
+== 2026-12-16T16:28:01-03:00
+/home/claude/zunart-sistema
+main
+5a86b60e9fda33864e9ad7005d371fabc695eaf6
+ M index.html
+ M tests/README.md
+ M tests/homolog/ensaio_troca.py
+ M tests/homolog/homologar.py
+ M tests/test_app.py
+?? docs/auditoria-2027/estado-inicial.txt
+?? docs/financeiro-competencia.md
+?? docs/redesign-2027/teste-antes.log
+?? docs/redesign-e-tabela-de-precos.md
+?? docs/relatorio-2027.md
+?? supabase/functions/README.md
+?? supabase/functions/_shared/provedor.js
+?? supabase/functions/asaas-webhook/handler.js
+?? supabase/functions/asaas-webhook/index.ts
+?? supabase/migrations/20261216_financeiro_competencia.sql
+?? supabase/migrations/20261217_tabela_precos.sql
+?? supabase/migrations/20261218_grade_2027_regras.sql
+?? supabase/rollback/20261216_financeiro_competencia.rollback.sql
+?? supabase/rollback/20261217_tabela_precos.rollback.sql
+?? supabase/rollback/20261218_grade_2027_regras.rollback.sql
+?? tests/asaas/test_provedor.mjs
+?? tests/db/test_2027.py
+?? tests/db/test_financeiro.py
+?? tests/db/test_precos.py
+?? tests/db/test_restauracao_2027.py
+?? tests/homolog/financeiro_app.py
+?? tests/homolog/precos_app.py
+?? tests/test_2027_app.py
+?? tests/test_redesign.py
+?? tests/visual/capturas.py
+
+VERSAO='2026.12.16-3'
+VERSAO='([^'
+1
+
+23906fb46a7d8557ac0402c29c25a7d360e64590ef29345a1ba74efb3d91d19a  ./README.md
+ed09f0a5d538bbfc6d013d7405b0c54a5f7175c4e77c8d6448bb95f9471f1f1c  ./docs/financeiro-competencia.md
+6c8a25626dad30676ce7be6d11a9f8dbb2bc36cc450198611e76618975bc3d44  ./docs/lacunas-rls-e-homologacao.md
+e2ad3c84529fee9b8a1d252657b28a4bef5ff0d2aa207358b0d531ffe43a0a64  ./docs/parecer-prontidao-2026-12-15.md
+b3c77391276e363e4518a1c4dc21e5ef9a498e80df57bc2ff800ec2cae6012e6  ./docs/publicacao-bloqueios.md
+977daccaccee014bed501c9a8677f623bae8ce7bc0c22c90d9d446086f09f9fa  ./docs/redesign-e-tabela-de-precos.md
+6b5aac3b20c95f8deeb2a68ebdf99455a525c78fc7845f2b7277950be63f0c02  ./docs/relatorio-2027.md
+06156127b931bfd6798086aad4cc6d7d5f7eeca5ae498a748f185f021258cd77  ./index.html
+a9266bba4bb7582b1aacd36961a9bfd2bb3b8b03296cac4f9748820084d5fe60  ./supabase/base-local/00_supabase_stub.sql
+4bedd9afe68a6eccb747d14d3f4f1fcd3404cc4077c93b1da82f5a9253664a6a  ./supabase/base-local/01_schema.sql
+e2f94fb2e15691ee7d3af140f6c1a501a2d6abf2c5c58fe046dd6bcd5696b171  ./supabase/base-local/02_deltas_producao_presumidos.sql
+41a48d7d43f4b1297ba2e57f17cc84013200cf51293babdff42b043017153549  ./supabase/conferencia-producao-agregada.sql
+071b2da15e501ac118ed2e329732733fcfa57987ac33d50326979a0bf2067ecd  ./supabase/consulta-producao-somente-leitura.sql
+b94799714a31ea163a23044bb6cd96b8d976c6df5c73cd86a02f76cb5c34ab90  ./supabase/functions/README.md
+35b8c72cfa65ccd17fd41f3b1fecf37c96c9569758a9f044f0a44053cec8715f  ./supabase/functions/_shared/provedor.js
+09c1599f7e6c3de520a620d7fe6235ae5494a4e9ad100669c34aa884fb454bf9  ./supabase/functions/asaas-webhook/handler.js
+17fbcafcabe3dd7c7e1a83186dc5edd697057533cd2a1b23f2a7b40fc202128b  ./supabase/functions/asaas-webhook/index.ts
+5ea0b3a198f23ba2d6954c0e6035bf6609ce7d32d4cd6c289972306b68c7ebaa  ./supabase/migrations/20261215_financeiro_restrito_e_travas.sql
+5e710314f92e9eda1a77f92bb933f3a681805a89483bc7ab07d56162f3a3e090  ./supabase/migrations/20261216_financeiro_competencia.sql
+d9a2bec7e20bd7bfc27eec7081e82f6a6610aebdc07bb986575c8f28875ffa82  ./supabase/migrations/20261217_tabela_precos.sql
+ac17e197cff6fe7494cb1d958f3f3ae4aa1b5a32caed90acebb01fa69bc0216d  ./supabase/migrations/20261218_grade_2027_regras.sql
+34a78bd82a91b013689a587700b26a2c9511b6cd9c2d5c5923dcb3bd71a64517  ./supabase/rollback/20261215_financeiro_restrito_e_travas.rollback.sql
+b042e4711e80ffcbc52a8d4e06da4aa09077435462902597c4dd6dd7e58caa57  ./supabase/rollback/20261216_financeiro_competencia.rollback.sql
+a3294dac8b0bb5035047cba680090420a398a60ef907d443dae5da864b0745ce  ./supabase/rollback/20261217_tabela_precos.rollback.sql
+fa20a84f2c7bfecd2389750fcd0040cfa7b025fc31c9038b8043a157e6caef05  ./supabase/rollback/20261218_grade_2027_regras.rollback.sql
+85a805bfee145b734b5bc6edd6e330921add4ad43032fdc1aee63511963f2740  ./sw.js
+adb11ba8f571184c535c6a8c4dfa9d1d9286137277a5abc398dd2e9c8aabc818  ./tests/README.md
+fe62f1ef7a25882d631be357686fd567891af7a44b238c95999629eb2a612599  ./tests/asaas/test_provedor.mjs
+c9c0f7703f51dc1709348610c1d1096ea78ad2d433d13d5dd2f9caa34aa577fb  ./tests/db/test_2027.py
+2db7450d8333ee4c073c9eac4410bf49b4e91046f9410a67ef3bc773e7fe5ce3  ./tests/db/test_financeiro.py
+a662354c0293ebb52dd470d88e90079931c335dd0a7dba72992553b515ebe43e  ./tests/db/test_precos.py
+efa5655005b5e915b447d5e6d436727e71dec09bf691cce4bb8c352b84ca6d7f  ./tests/db/test_restauracao_2027.py
+bbb24b01c2deb21fe98072eb8fd98ab9813d9e8d8358b80241ad987b89000d20  ./tests/db/test_rls_corridas.py
+a4fb15d492f8bb8a5822e6e47cc9eae6696c8a500f9b09a32f9c093aa7af6f70  ./tests/fixtures.js
+2faf8411a02c88a84caf5cc9270be962f6db0b7b5f08637f9053d6693da1a5b0  ./tests/homolog/ensaio_troca.py
+a9e30f5b8ff7a3b43479e5ff33bcd2ec1fbfad327fea0ae79787fae76b8180e1  ./tests/homolog/financeiro_app.py
+4272e119738b45edfd734c2f5912da2067c0e86af484b49baab1a8a0ef127d93  ./tests/homolog/homologar.py
+ff226e34aef21035fccedc442c591e5b9a046813a97183e3575830d2102668f6  ./tests/homolog/precos_app.py
+a94cf2f3125cd8cfb4046e13a5e3a9fa2aa2568644a2aa6e158001bd6eaa37f2  ./tests/homolog/restauracao.py
+42dc3a2ce9545cc1d38a1cd63527656b6def4f7a7c48a1348641f4800b147951  ./tests/homolog/roles_api.sql
+8be0f62b4525134f8df687ea586b27148e4de46596866e02e5f8d81f696c0309  ./tests/homolog/seed.sql
+2e27805784ba35732671a769ee101a19b6765eeb59471c32af16c739ea350dcd  ./tests/mock-supabase.js
+6cd41cf4569c5590fbf78bfe24261e588354d62f30d1dbb5c0d07999802a1244  ./tests/test_2027_app.py
+f569c353c72b14513ca87ce7bea34f32bfc6bf87bb05061258f23197cf21225a  ./tests/test_app.py
+d74a72a3c4e33c773525fe1938939c895dc7a2e39e4d6e4c39b8fafc21f2d7ff  ./tests/test_redesign.py
+a7d1cf43ff07ff7b46c43c832a1c7a99e047b828753d990f1692dde311aff99d  ./tests/visual/capturas.py

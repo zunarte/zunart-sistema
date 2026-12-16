@@ -11,6 +11,11 @@ import base64, hashlib, hmac, http.server, json, os, re, secrets, socketserver, 
 import urllib.request, urllib.error
 import psycopg
 
+def clk(p, sel='#ov .ft .btn:not(.g)'):
+    """Clica em Salvar; se abriu a REVISÃO FINAL da matrícula (2026.12.16-4), confirma (mesmo fluxo de quem usa o app)."""
+    p.click(sel)
+    if p.query_selector('#ov .revFinal'): p.click(sel)
+
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SB = os.path.join(RAIZ, 'supabase')
@@ -377,19 +382,25 @@ def navegador():
            ev(p, "!('pix' in S.config)&&!('valorPadrao' in S.config)&&S.alunos.every(a=>!a.venc&&a.valor==null)") and CHAVE_ANTIGA not in tudo and CHAVE_NOVA not in tudo)
         ev(p, "A.novoAluno('t2')"); p.wait_for_timeout(300)
         p.fill('#ov [name=nome]', 'Matricula Navegador'); p.select_option('#ov [name=turma]', 't2'); p.fill('#ov [name=tel]', '(11) 94444-4444')
-        p.click('#ov .ft .btn:not(.g)'); espera_salvo(p)
+        clk(p); espera_salvo(p)
         ok(fase, 'equipe', 'cadastro pelo app grava no banco', sql("select count(*) from dados where tabela='alunos' and dados->>'nome'='Matricula Navegador' and not dados ?| array['valor','venc','isento','dia','cobrado']")[0][0] == 1)
-        ev(p, "closeM()"); ev(p, "A.editAluno('a3')"); p.wait_for_timeout(300); p.fill('#ov [name=nome]', 'Carla Editada Navegador'); p.click('#ov .ft .btn:not(.g)'); espera_salvo(p)
+        ev(p, "closeM()"); ev(p, "A.editAluno('a3')"); p.wait_for_timeout(300); p.fill('#ov [name=nome]', 'Carla Editada Navegador'); clk(p); espera_salvo(p)
         ok(fase, 'equipe', 'edição operacional pelo app', sql("select dados->>'nome' from dados where tabela='alunos' and id='a3'")[0][0] == 'Carla Editada Navegador'
            and sql("select dados->>'valor' from dados where tabela='alunosFin' and id='a3'")[0][0] == '200')
-        ev(p, "closeM()"); ev(p, "A.chamada('t2')"); p.wait_for_timeout(300); p.click('#ov .ft .btn:not(.g)'); espera_salvo(p)
+        ev(p, "closeM()"); ev(p, "A.chamada('t2')"); p.wait_for_timeout(300)
+        p.click('#ov #chTodos')  # 2026-12-16: chamada nova começa sem registro; "Restantes presentes" equivale ao antigo "todos presentes"
+        clk(p); espera_salvo(p)
         ch = sql("select id, atualizado_por from dados where tabela='chamadas' and dados->>'turma'='t2'")
         ok(fase, 'equipe', 'chamada pelo app', len(ch) == 1 and ch[0][1] == 'equipe@exemplo.test', (ch, ev(p, "document.querySelector('#ov')?.innerText?.slice(0,300)")))
         ev(p, "closeM()"); ev(p, "A.verAluno('a2')"); p.wait_for_timeout(500)
         jpg = '/tmp/zh-foto-ficticia.jpg'
         subprocess.run(['python3', '-c', f"from PIL import Image; Image.new('RGB',(64,64),(200,120,40)).save('{jpg}')"], check=True)
-        p.set_input_files('#fotoInput', jpg); p.wait_for_function("FOTOS&&FOTOS['a2']", timeout=15000); espera_salvo(p)
+        subprocess.run(['python3', '-c', f"from PIL import Image; Image.new('RGB',(320,240),(200,120,40)).save('{jpg}')"], check=True)
+        # 2026-12-16: escolher foto na ficha abre o editor (recorte/zoom/girar); salvar envia 512px + miniatura 96px
+        p.set_input_files('#fotoInput', jpg); p.wait_for_selector('#feGal', state='attached', timeout=8000); p.set_input_files('#feGal', jpg)
+        p.wait_for_selector('#feOk:not([disabled])', timeout=8000); p.click('#feOk'); p.wait_for_function("FOTOS&&FOTOS['a2']", timeout=15000); espera_salvo(p)
         ok(fase, 'equipe', 'envio de foto pelo app', sql("select left(imagem,15) from comprovantes where id='foto_a2'") == [('data:image/jpeg',)])
+        ok(fase, 'equipe', 'miniatura da foto gravada (privada, só equipe autenticada)', sql("select left(imagem,15) from comprovantes where id='foto_mini_a2'") == [('data:image/jpeg',)])
         ok(fase, 'equipe', 'sem erros de JS', not errs, errs)
         b.close()
 
@@ -406,7 +417,7 @@ def navegador():
         ok(fase, 'admin', 'QR Pix e copia e cola com a chave fictícia atualizada', p.query_selector('#qrInline svg') is not None and 'ajuste.homolog@ficticia.test' in pl and 'br.gov.bcb.pix' in pl)
         m = ev(p, "msgAluno(S.alunos.find(a=>a.id==='a2'),'vencido')")
         ok(fase, 'admin', 'mensagem de cobrança preenche {pix} e {pixcopia}', 'ajuste.homolog@ficticia.test' in m and 'br.gov.bcb.pix' in m)
-        p.click('#ov .ft .btn:not(.g)'); espera_salvo(p)
+        clk(p); espera_salvo(p)
         ok(fase, 'admin', 'baixa pelo app: pagamento + alunosFin no banco, ficha sem financeiro',
            sql("select count(*) from dados where tabela='pagamentos' and dados->>'aluno'='a2' and dados->>'ref'='2026-12-15'")[0][0] == 1
            and sql("select dados->>'venc' from dados where tabela='alunosFin' and id='a2'")[0][0] == '2027-01-15'

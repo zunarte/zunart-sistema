@@ -1,0 +1,82 @@
+(sem arquivo ainda: 20261219_correcoes_auditoria.sql )
+FALHOU A · trancar devolve um identificador estável do episódio · {'pausa': '36c9ef1d-2b2b-476b-817d-99273ef560a4', 'a_partir': '2027-01', 'contrato': True}
+FALHOU A · prévia do retorno mostra conflito: competência atual já cobrada · ('erro', '42883', 'function public.zunart_retorno_previa(unknown) does not exist')
+FALHOU A · retorno com competência já cobrada não avança sozinho para o mês seguinte (pede decisão) · ('ok', [({'matricula': {'saldo': 8900, 'valor': 8900, 'repetida': False, 'situacao': 'aberta', 'cobranca_id': '2bf81587-c986-45f6-a55b-48729dca1b14'}, 'competencia': '2027-01', 'mensalidade': '23282ec0-711f-4826-a4ef-50751727d543'},)])
+PASSOU A · 4 toques/2 pessoas em paralelo: exatamente 1 matrícula e 1 mensalidade
+FALHOU A · retorno repetido depois de concluído recupera o resultado anterior sem gravar · ('erro', '42883', 'function public.zunart_destrancar(unknown, unknown) does not exist')
+FALHOU A · retorno sem trancamento é rejeitado
+FALHOU A · retorno sem contrato ativo: recusa com aviso (não cria nada)
+FALHOU A · vaga liberada: retorno exige vaga (não reocupa calado)
+FALHOU A · reativar pela ficha (após cancelamento): matrícula + mensalidade uma vez só · (('erro', '42883', 'function public.zunart_reingresso(unknown, unknown, unknown) does not exist'), ('erro', '42883', 'function public.zunart_reingresso(unknown, unknown, unknown) does not exist'))
+FALHOU B · fin_criar_cobranca recusa rematrícula · ('ok', [(UUID('029859f9-c80d-42f6-9e7e-1ea8348ed3e1'),)])
+FALHOU B · insert direto de rematrícula também recusado (gatilho)
+FALHOU C · criar repetido (mesma chave, queda de rede) devolve a mesma receita · ('7b1ee380-b9f7-4583-8ac3-d3d0b332de59', 'c515ffd7-483e-4517-bc63-aaa637de8910')
+FALHOU C · mesma chave com conteúdo diferente: alerta (não grava) · ('ok', [('6ea5ad78-224c-4671-b9fd-b789f05b22b7',)])
+FALHOU C · editar reenviando a mesma parcela (mesmo id) não duplica (R$ 500, não R$ 1.000) · (('ok', [('7b1ee380-b9f7-4583-8ac3-d3d0b332de59',)]), 99)
+FALHOU C · editar com parcela sem id é recusado (use "adicionar parcela")
+FALHOU C · adicionar parcela: repetir a mesma chave não duplica; parcela igual com outra chave é legítima · (('erro', '42883', 'function public.fin_extra_parcela_add(uuid, unknown, integer, unknown) does not exist'), ('erro', '42883', 'function public.fin_extra_parcela_add(uuid, unknown, integer, unknown) does not exist'), ('erro', '42883', 'function public.fin_extra_parcela_add(uuid, unknown, integer, unknown) does not exist'))
+FALHOU C · estorno repetido (mesma chave) não duplica · (('erro', '42883', 'function public.fin_extra_estornar(uuid, integer, unknown, unknown) does not exist'), ('erro', '42883', 'function public.fin_extra_estornar(uuid, integer, unknown, unknown) does not exist'))
+FALHOU C · parcela com recebimento não pode ficar menor que o recebido
+FALHOU D · gasto vencido 31/03 e pago 02/04 entra no caixa de abril, não de março · ({'nota': 'contratado não é recebido: só entra no caixa o que foi efetivamente recebido', 'origens': {'avulsas': {'recebido': 0, 'a_receber': 0}, 'eventos': {'obs': 'itens vendidos de Eventos não vinculados a Receitas Extras', 'recebido': 0}, 'parceiros': {'recebido': 0}, 'matriculas': {'recebido': 0, 'a_receber': 0}, 'mensalidades': {'recebido': 0, 'a_receber': 0}, 'receitas_extras': {'recebido':
+FALHOU D · pagamento legado sem data aparece para conferência (não some nem vira caixa)
+FALHOU E · avulsa em data de outro ano da turma 2027 (22/12/2026) recusada
+FALHOU E · avulsa no recesso recusada
+FALHOU E · avulsa sem confirmar que mora fora recusada (sem cidade-base configurada)
+FALHOU E · situação inválida recusada
+FALHOU E · turma inexistente recusada
+PASSOU E · avulsa válida é aceita
+FALHOU E · avulsa cancelada não pode ser cobrada
+FALHOU E · com cidade-base configurada, morador da cidade é recusado
+FALHOU E · cancelar avulsa já paga abre revisão de estorno (alerta)
+FALHOU F · irmão (outro nome, mesmo WhatsApp) pode fazer a experimental
+FALHOU F · mesma pessoa (mesmo nome) é recusada
+FALHOU F · homônimo confirmado como outra pessoa é aceito
+PASSOU F · quem faltou não consumiu a gratuita (pode remarcar)
+FALHOU F · duas reservas ativas da mesma pessoa: a segunda é recusada
+PASSOU F · confirmar presença também confere o limite (edição)
+FALHOU Grade · prévia aponta turma preexistente com id diferente (mesmo ano/faixa/dias/horário) · ('erro', '42883', 'function public.zunart_criar_grade(integer, unknown) does not exist')
+FALHOU Grade · criar não duplica o grupo existente (associa à turma existente) · ('erro', '42883', 'function public.zunart_criar_grade(integer, unknown) does not exist')
+FALHOU Grade · sexta 19:10 é "Artistas de Circo" faixa Adultos
+FALHOU Grade · reduzir capacidade abaixo da ocupação é recusado
+PASSOU Grade · transferência recusada mantém a vaga anterior
+PASSOU Irmãos · 1x + dois no 2x = R$ 318,80
+FALHOU G · procedimento de recuperação existe · sem supabase/recuperacao/recuperar_arquivo.sql
+
+6/42 testes da auditoria passaram
+FALHAS:
+  A · trancar devolve um identificador estável do episódio
+  A · prévia do retorno mostra conflito: competência atual já cobrada
+  A · retorno com competência já cobrada não avança sozinho para o mês seguinte (pede decisão)
+  A · retorno repetido depois de concluído recupera o resultado anterior sem gravar
+  A · retorno sem trancamento é rejeitado
+  A · retorno sem contrato ativo: recusa com aviso (não cria nada)
+  A · vaga liberada: retorno exige vaga (não reocupa calado)
+  A · reativar pela ficha (após cancelamento): matrícula + mensalidade uma vez só
+  B · fin_criar_cobranca recusa rematrícula
+  B · insert direto de rematrícula também recusado (gatilho)
+  C · criar repetido (mesma chave, queda de rede) devolve a mesma receita
+  C · mesma chave com conteúdo diferente: alerta (não grava)
+  C · editar reenviando a mesma parcela (mesmo id) não duplica (R$ 500, não R$ 1.000)
+  C · editar com parcela sem id é recusado (use "adicionar parcela")
+  C · adicionar parcela: repetir a mesma chave não duplica; parcela igual com outra chave é legítima
+  C · estorno repetido (mesma chave) não duplica
+  C · parcela com recebimento não pode ficar menor que o recebido
+  D · gasto vencido 31/03 e pago 02/04 entra no caixa de abril, não de março
+  D · pagamento legado sem data aparece para conferência (não some nem vira caixa)
+  E · avulsa em data de outro ano da turma 2027 (22/12/2026) recusada
+  E · avulsa no recesso recusada
+  E · avulsa sem confirmar que mora fora recusada (sem cidade-base configurada)
+  E · situação inválida recusada
+  E · turma inexistente recusada
+  E · avulsa cancelada não pode ser cobrada
+  E · com cidade-base configurada, morador da cidade é recusado
+  E · cancelar avulsa já paga abre revisão de estorno (alerta)
+  F · irmão (outro nome, mesmo WhatsApp) pode fazer a experimental
+  F · mesma pessoa (mesmo nome) é recusada
+  F · homônimo confirmado como outra pessoa é aceito
+  F · duas reservas ativas da mesma pessoa: a segunda é recusada
+  Grade · prévia aponta turma preexistente com id diferente (mesmo ano/faixa/dias/horário)
+  Grade · criar não duplica o grupo existente (associa à turma existente)
+  Grade · sexta 19:10 é "Artistas de Circo" faixa Adultos
+  Grade · reduzir capacidade abaixo da ocupação é recusado
+  G · procedimento de recuperação existe

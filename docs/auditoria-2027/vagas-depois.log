@@ -1,0 +1,6 @@
+PASSOU vagas · ocupação por sessão: seg 1/3, qua 2/3 (vaga liberada fora, trancado dentro)
+PASSOU vagas · lista de turmas conta pelo dia mais cheio (2/3), não pelo total de cadastros (4/3 LOTADA)
+PASSOU vagas · turma aparece em "turmas com vaga" com 1 vaga
+PASSOU vagas · Início: KPI "vagas livres" = chip "vagas disponíveis" = vagasTot()
+PASSOU vagas · assistente usa a mesma conta (1 vaga na turma de teste)
+47/47 testes da auditoria no app passaram

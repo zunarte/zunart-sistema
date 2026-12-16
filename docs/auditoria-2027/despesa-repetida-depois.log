@@ -1,0 +1,9 @@
+PASSOU H2 · despesa repetida com a mesma chave (timeout) grava uma vez só
+PASSOU H2 · mesma chave com valor diferente é recusada
+FALHOU H2 · despesa sem chave de operação é recusada (não dá para repetir com segurança) · ('erro', '42883', 'function public.fin_extra_despesa(uuid, unknown, integer, unknown, unknown) does not exist')
+PASSOU H2 · 4 toques simultâneos = 1 despesa
+PASSOU H2 · despesa apontando para gasto já vinculado não conta duas vezes
+FALHOU H2 · despesa em receita inexistente recusada com mensagem clara · ('erro', 'P0001', 'ZUNART_FIN_DADO_INVALIDO: receita extra não encontrada')
+62/64 testes da auditoria passaram
+  H2 · despesa sem chave de operação é recusada (não dá para repetir com segurança)
+  H2 · despesa em receita inexistente recusada com mensagem clara
