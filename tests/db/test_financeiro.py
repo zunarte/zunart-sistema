@@ -91,6 +91,8 @@ def prepara():
         put('alunos', 'L2', {'nome': 'Legado Dois', 'resp': 'Mãe Legado', 'tel': '(11) 90000-0001', 'turma': 't1', 'ativo': 'TRUE', 'valor': '120', 'venc': '2026-12-31', 'dia': '31'})
         put('alunos', 'L3', {'nome': 'Legado Três', 'resp': 'Mae Legado', 'tel': '(11) 90000-0009', 'turma': 't1', 'ativo': 'TRUE', 'isento': 'TRUE', 'venc': '2026-12-10'})
         put('alunos', 'L4', {'nome': 'Legado Saiu', 'resp': 'Pai Saiu', 'tel': '11 90000-0004', 'turma': 't1', 'ativo': 'FALSE', 'valor': '150'})
+        put('alunos', 'L5', {'nome': 'Legado Dia Zero', 'resp': 'Resp Zero', 'tel': '(11) 90000-0050', 'turma': 't1', 'ativo': 'TRUE', 'valor': '150', 'venc': '2026-12-15', 'dia': '0'})   # dado real de produção: dia 0
+        put('alunos', 'L6', {'nome': 'Legado Dia Zero Sem Venc', 'resp': 'Resp Zero 2', 'tel': '(11) 90000-0060', 'turma': 't1', 'ativo': 'TRUE', 'valor': '150', 'dia': '0'})
         put('pagamentos', 'lp1', {'aluno': 'L1', 'data': '2026-11-09', 'valor': '150', 'forma': 'Pix', 'ref': '2026-11-10', 'prox': '2026-12-10'})
         put('pagamentos', 'lp2', {'aluno': 'L4', 'data': '2026-10-01', 'valor': '150', 'forma': 'Cartão', 'taxa': '7.5'})   # sem ref -> revisar
         put('pagamentos', 'lp3', {'aluno': 'L1', 'data': '2026-10-09', 'valor': '150', 'forma': 'Carnê', 'ref': '2026-10-10'})
@@ -125,6 +127,9 @@ def main():
     with conn(auto=True) as c: arq(c, M16)
     depois = q("select (select count(*) from fin_cobrancas),(select count(*) from fin_pagamentos),(select count(*) from fin_contratos),(select count(*) from fin_responsaveis)")
     ok('47', 'migração aplicada 2x não duplica nada', antes == depois, (antes, depois))
+    ok('47b', 'ficha com dia 0 (produção): usa o dia da data de vencimento da ficha (15); sem data → 10 e marca para revisar',
+       q("select aluno_id, dia_venc, revisar from fin_contratos where aluno_id in ('L5','L6') order by aluno_id") == [('L5', 15, False), ('L6', 10, True)],
+       q("select aluno_id, dia_venc, revisar from fin_contratos where aluno_id in ('L5','L6') order by aluno_id"))
     ok('47', 'legado intacto após migrar', dados_leg_antes == q1("select md5(string_agg(tabela||id||dados::text,'|' order by tabela,id)) from dados where tabela in ('pagamentos','alunosFin')"))
 
     # --------------------------------------------------- cadastros base

@@ -1302,7 +1302,10 @@ begin
     end if;
     -- contrato: só para aluno ativo com dados financeiros; começa na competência do vencimento em aberto
     if coalesce(a.al->>'ativo','') ~* '^(true|verdadeiro|sim|1)$' and not exists (select 1 from public.fin_contratos where aluno_id = a.id) then
-      dia := coalesce(nullif(f->>'dia','')::int, case when coalesce(f->>'venc','') ~ '^\d{4}-\d{2}-\d{2}$' then extract(day from (f->>'venc')::date)::int end);
+      /* dia válido = 1..31; ficha com dia 0, vazio ou texto → dia da data de vencimento da ficha; sem nada → 10 e marca para revisar */
+      dia := (select x from unnest(array[case when coalesce(f->>'dia','') ~ '^\s*\d{1,2}\s*$' then btrim(f->>'dia')::int end,
+                                          case when coalesce(f->>'venc','') ~ '^\d{4}-\d{2}-\d{2}$' then extract(day from (f->>'venc')::date)::int end])
+                with ordinality u(x, o) where x between 1 and 31 order by o limit 1);
       comp := case when coalesce(f->>'venc','') ~ '^\d{4}-\d{2}-\d{2}$' then public.fin_comp_de((f->>'venc')::date) else public.fin_comp_de(public.fin_hoje()) end;
       val := case when coalesce(f->>'valor','') ~ '^[0-9]+([.,][0-9]+)?$' then round(replace(f->>'valor',',','.')::numeric * 100)::bigint end;
       insert into public.fin_contratos (aluno_id, responsavel_id, plano_id, valor_negociado_centavos, dia_venc, inicio, origem, revisar, revisar_motivo, obs)
