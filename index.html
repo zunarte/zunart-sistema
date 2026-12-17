@@ -541,7 +541,7 @@ const SFX=(()=>{
 })();
 
 /* ---------- ATUALIZAÇÃO ---------- */
-const VERSAO='2026.12.16-4';let TEM_ATU=false;
+const VERSAO='2026.12.16-5';let TEM_ATU=false;
 function btnAtu(){return `<button class="btn ${TEM_ATU?'':'g'}" onclick="atualizar()" title="Atualizar o app" style="${TEM_ATU?'background:linear-gradient(90deg,#ffd040,#f0a800);color:#3e1332':''}">🔄<span class="hide-m">${TEM_ATU?' Nova versão!':' Atualizar'}</span>${TEM_ATU?'<span style="margin-left:4px" class="tag t-red">1</span>':''}</button>`}
 function atualizar(){if(typeof pend!=='undefined'&&pend){toast('Espera terminar de salvar…');return}try{SFX.toca('apitoSobe')}catch(e){}
  const go=()=>location.replace(location.pathname+'?v='+Date.now()+location.hash);
@@ -944,7 +944,7 @@ function pAjustes(){
 const A={
  recibo(pid){recibo(pid)},verComp(pid){verComp(pid)},reenviarComp(pid){reenviarComp(pid)},abreWA(k){abreWA(k)},marcarAviso(id,t){marcarAviso(id,t)},
  setTab(g,k){R.tab[g]=k;render()},
- abrirTurma(id){R.turma=id;location.hash='turmas';render();scrollTo(0,0)},
+ abrirTurma(id){closeM();R.turma=id;location.hash='turmas';render();scrollTo(0,0)},
  voltarTurmas(){R.turma=null;render()},
  mes(n){R.mes=shiftYM(R.mes,+n);render()},
  novoAluno(tid,pre={}){

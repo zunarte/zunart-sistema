@@ -87,6 +87,10 @@ def main():
         ok('caixa · "Caixa do mês" do Início = entradas − saídas pela mesma regra do banco', mm and esp is not None and mm.group(1).replace('\xa0', ' ').strip() == ('R$ ' if esp >= 0 else '-R$ ') + f"{abs(esp):,.2f}".replace(',', 'X').replace('.', ',').replace('X', '.'), (mm and mm.group(1), esp))
         mt = _re.search(r'Mensal\. [^\n]+', txt)
         ok('caixa · cartão "entrou" mostra também Eventos e Receitas extras (a soma bate com o total)', mt and 'Eventos' in mt.group(0) and 'Extras' in mt.group(0), mt and mt.group(0))
+        # ---------- bug: "Abrir turma" pela sessão deixava o modal na frente ----------
+        w0 = ev("diasTurma(turma('t2'))[0]"); ev(f"A.sessao('t2','{w0}')"); tick()
+        p.click('#ov [data-a^="abrirTurma|"]'); tick(400)
+        ok('sessão → Abrir turma fecha o modal e mostra a turma', not p.is_visible('#ov .md') and ev("R.turma") == 't2', ev("R.turma"))
         # ---------- grade ----------
         ev('closeM()'); ev("S.turmas.push({id:'manual29',nome:'Manual',ano:'2029',dias:'Seg/Qua',hora:'09:10',cap:'12'})"); ev("A.criarGrade(2029)"); tick()
         ok('grade · prévia de conflitos antes de criar', 'Prévia de conflitos' in tx(p) and 'Manual' in tx(p), tx(p)[:300])
