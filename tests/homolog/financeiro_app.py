@@ -187,7 +187,7 @@ def navegador(hoje, comp):
             ok('admin', f'{nome}: sem erros de JS', not errs, errs); b.close()
 
         # ---------------- versão publicada anterior aberta num aparelho (antes de atualizar)
-        antigo = subprocess.run(['git', 'show', 'HEAD:index.html'], cwd=H.RAIZ, capture_output=True, text=True, check=True).stdout
+        antigo = subprocess.run(['git', 'show', os.environ.get('ENSAIO_ANTIGA', 'aa6bcc2') + ':index.html'], cwd=H.RAIZ, capture_output=True, text=True, check=True).stdout
         antigo = re.sub(r"const SB_URL='[^']*';", f"const SB_URL='{H.GW}';", antigo, count=1)
         antigo = re.sub(r"const SB_KEY='[^']*';", "const SB_KEY=window.__SB_KEY_LOCAL;", antigo, count=1).replace("const USA_SB=/^https:\\/\\//.test(SB_URL)&&SB_KEY.length>20;", "const USA_SB=true;")
         b = pw.chromium.launch(); ctx = b.new_context(viewport=IPAD); p = ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e)))

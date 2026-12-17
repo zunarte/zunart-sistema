@@ -14,7 +14,10 @@ export class IntegracaoDesativada extends Error {
   constructor() { super('integração de pagamentos desativada (fin_config.integracao.ativo = false)'); this.name = 'IntegracaoDesativada'; }
 }
 
-const FORMA_ASAAS = { asaas_pix: 'PIX', asaas_pix_automatico: 'PIX', asaas_cartao_recorrente: 'CREDIT_CARD', boleto: 'BOLETO' };
+const FORMA_ASAAS = { asaas_pix: 'PIX', asaas_pix_automatico: 'PIX', asaas_cartao_recorrente: 'CREDIT_CARD', boleto: 'BOLETO',
+                      pix_boleto: 'BOLETO',   // boleto do Asaas já sai com QR Code Pix: o responsável escolhe
+                      cartao: 'CREDIT_CARD' };
+const centavos = (v) => Math.round(Number(v) * 100);
 
 // ------------------------------------------------------------------ simulado (só memória, dados fictícios)
 export class ProvedorSimulado {
@@ -35,10 +38,12 @@ export class ProvedorSimulado {
   async garantirCobranca({ ref, cliente, valor, vencimento, forma, descricao }) {
     if (!ref || !cliente || !(valor > 0) || !vencimento) throw new Error('dados da cobrança incompletos');
     if (!FORMA_ASAAS[forma]) throw new Error('forma não suportada: ' + forma);
-    for (const c of this.cobrancas.values()) if (c.externalReference === ref && c.status !== 'DELETED') return c;
+    for (const c of this.cobrancas.values())
+      if (c.externalReference === ref && c.status === 'PENDING' && c.billingType === FORMA_ASAAS[forma] && centavos(c.value) === centavos(valor)) return c;
     return this.#talvezCaia('cobranca', () => {
-      const c = { id: this.#id('pay'), customer: cliente, billingType: FORMA_ASAAS[forma], value: valor, netValue: valor, dueDate: vencimento,
-                  description: descricao || null, externalReference: ref, status: 'PENDING' };
+      const id = this.#id('pay');
+      const c = { id, customer: cliente, billingType: FORMA_ASAAS[forma], value: valor, netValue: valor, dueDate: vencimento,
+                  description: descricao || null, externalReference: ref, status: 'PENDING', invoiceUrl: `https://sandbox.asaas.com/i/${id}` };
       this.cobrancas.set(c.id, c); return c;
     });
   }
@@ -73,8 +78,9 @@ export class ProvedorAsaas {
     return this.#req('POST', '/customers', { name: nome, cpfCnpj, email: email || undefined, mobilePhone: telefone || undefined, externalReference: ref });
   }
   async garantirCobranca({ ref, cliente, valor, vencimento, forma, descricao }) {
-    const l = await this.#req('GET', `/payments?externalReference=${encodeURIComponent(ref)}`);
-    const viva = (l.data || []).find(p => !p.deleted);
+    // procura antes de criar: mesma cobrança, mesma forma e mesmo valor, ainda pendente (repetir após timeout não duplica)
+    const l = await this.#req('GET', `/payments?externalReference=${encodeURIComponent(ref)}&status=PENDING`);
+    const viva = (l.data || []).find(p => !p.deleted && p.billingType === FORMA_ASAAS[forma] && centavos(p.value) === centavos(valor));
     if (viva) return viva;
     return this.#req('POST', '/payments', { customer: cliente, billingType: FORMA_ASAAS[forma], value: valor, dueDate: vencimento, description: descricao, externalReference: ref });
   }

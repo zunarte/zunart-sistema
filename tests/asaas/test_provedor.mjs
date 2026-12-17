@@ -34,7 +34,7 @@ const chamadas = []; const fetchFalso = async (u, o) => { chamadas.push([o.metho
 const a2 = new ProvedorAsaas({ apiKey: 'chave-ficticia', ativo: true, ambiente: 'sandbox', fetchFn: fetchFalso });
 await a2.garantirCobranca({ ref: 'cob-1', cliente: 'cus_1', valor: 150, vencimento: '2027-01-10', forma: 'asaas_pix' });
 t('14', 'Asaas (com fetch falso): procura por externalReference ANTES de criar, sandbox, chave só no header',
-  chamadas.length === 2 && chamadas[0][0] === 'GET' && chamadas[0][1] === 'https://api-sandbox.asaas.com/v3/payments?externalReference=cob-1' && chamadas[1][0] === 'POST' && chamadas[1][2] === 'chave-ficticia');
+  chamadas.length === 2 && chamadas[0][0] === 'GET' && chamadas[0][1] === 'https://api-sandbox.asaas.com/v3/payments?externalReference=cob-1&status=PENDING' && chamadas[1][0] === 'POST' && chamadas[1][2] === 'chave-ficticia');
 const e2 = await a2.garantirCliente({ ref: 'r', nome: 'Sem CPF' }).catch(e => e);
 t('14', 'Asaas exige CPF/CNPJ para cliente: erro claro (não inventa dado)', /CPF\/CNPJ/.test(String(e2.message)));
 t('14', 'produção usa api.asaas.com/v3', new ProvedorAsaas({ ambiente: 'producao' }).base === 'https://api.asaas.com/v3');

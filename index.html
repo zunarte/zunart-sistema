@@ -191,7 +191,7 @@ table.tbx{width:100%;border-collapse:collapse;font-size:14px}table.tbx th,table.
 .tema{display:flex;align-items:center;gap:8px;width:100%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#fff;border-radius:10px;padding:8px 10px;margin-bottom:12px;cursor:pointer;font-weight:600;font-size:13px}.tema svg{width:16px;height:16px}.tema:hover{background:rgba(255,255,255,.14)}
 .fab{position:fixed;right:24px;bottom:24px;width:58px;height:58px;border-radius:18px;border:0;background:linear-gradient(135deg,#ffd040,#f0a800);color:var(--wine);font-size:32px;font-weight:400;cursor:pointer;box-shadow:0 8px 24px rgba(245,180,0,.5);z-index:45;line-height:1}
 .fab:hover{transform:scale(1.05)}
-.sync{position:fixed;bottom:118px;left:22px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:20px;background:var(--card);box-shadow:var(--sh);color:var(--grn);z-index:44;display:flex;align-items:center;gap:6px}
+.sync{position:fixed;bottom:96px;right:24px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:20px;background:var(--card);box-shadow:var(--sh);color:var(--grn);z-index:44;display:flex;align-items:center;gap:6px}
 .sync.salvando{color:var(--pri)}.sync.erro{color:var(--red);font-size:13px;padding:8px 12px;z-index:70;box-shadow:0 6px 24px rgba(229,72,77,.35)}.sync button{margin-left:4px}
 .sync i{width:10px;height:10px;border:2px solid var(--pri);border-top-color:transparent;border-radius:50%;animation:rot .7s linear infinite}
 #load{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:100;text-align:center}
@@ -228,7 +228,7 @@ table.tbx{width:100%;border-collapse:collapse;font-size:14px}table.tbx th,table.
   .side .foot{font-size:0;padding:6px 0}.side .foot .tema{font-size:11px;flex-direction:column;width:100%}
   .bnav{display:none!important}.mlogo{display:none!important}
   main{padding:20px 22px 90px}
-  .fab{bottom:24px;right:24px}.sync{bottom:90px}
+  .fab{bottom:24px;right:24px}.sync{bottom:92px;right:24px;left:auto}
   .k3{grid-template-columns:1fr 1fr}.k2{grid-template-columns:1fr 1fr}
   .md{border-radius:20px;align-self:center}.ov{padding:20px}
 }
@@ -935,6 +935,7 @@ function pAjustes(){
   `<form id="cfg"><div class="grid k2"><div class="card"><h2>Escola</h2>${F('escola','Nome da escola',S.config.escola)}<div class="f2">${F('valorPadrao','Mensalidade padrão (R$)',S.config.valorPadrao||'','number','step="0.01" min="0"')}${F('diasAntes','Avisar quantos dias antes',S.config.diasAntes,'number','min="0" max="10"')}</div>${F('pix','Chave Pix (vai nas mensagens)',S.config.pix||'')}${FIN2&&TAB_OK?'<div class="sm" style="margin-bottom:8px">💳 O acréscimo do cartão agora fica na <b>Tabela de preços</b> (abaixo).</div><input type="hidden" name="taxaCartao" value="'+esc(S.config.taxaCartao??7.5)+'">':F('taxaCartao','Taxa do cartão cobrada do pai (R$)',S.config.taxaCartao??7.5,'number','step="0.01" min="0"')}<div class="f2">${F('pixNome','Nome do recebedor (igual no banco)',S.config.pixNome||'')}${F('pixCidade','Cidade do recebedor',S.config.pixCidade||'')}</div>${F('cidadeEscola','Cidade-base da escola (aula avulsa é só para quem mora fora)',S.config.cidadeEscola||'')}<div class="sm">Com chave, nome e cidade preenchidos, as cobranças já vão com <b>Pix copia e cola com o valor</b> e aparece o botão de QR Code. Chave de telefone: coloque com +55.</div><div class="sm">Dá pra colocar valor diferente por aluno (desconto, irmão) na ficha dele.</div></div>
   <div class="card"><h2>Dados e backup</h2><p class="sm" style="margin-bottom:12px">Baixe uma cópia de tudo (alunos, pagamentos, gastos) quando quiser.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn g" data-a="backup">${ic('copy')}Baixar backup</button>${BACKEND===Demo?`<button type="button" class="btn g" data-a="resetDemo">Recomeçar demonstração</button>`:''}</div><h2 style="margin-top:18px">Sons e vibração</h2><label class="chk" data-mudo><input type="checkbox" ${SFX.st.som?'checked':''} onchange="SFX.set('som',this.checked)">🎺 Sons de circo nos cliques</label><label class="chk" data-mudo><input type="checkbox" ${SFX.st.vib?'checked':''} onchange="SFX.set('vib',this.checked)">📳 Vibrar (celular)</label>${USER?`<p class="sm" style="margin-top:12px">Conectado como <b>${esc(USER)}</b></p>`:''}</div></div>
   ${podeFin()&&FIN2&&TAB_OK?'<div class="mt">'+FIN.cardTabela()+'</div>':''}
+  ${podeFin()&&FIN2?cardAsaas():''}
   <div class="card mt"><h2>Mensagens do WhatsApp</h2><p class="sm" style="margin-bottom:14px">Use: {responsavel} {aluno} {vencimento} {valor} {dias} {turma} {pix} {pixcopia} {data} {horario} · *texto* fica em negrito no WhatsApp</p><div class="grid k2">${Object.keys(lab).map(k=>FT('m_'+k,lab[k],M[k])).join('')}</div></div>
   <div style="margin-top:16px;display:flex;justify-content:flex-end"><button class="btn">Salvar ajustes</button></div></form>`+(FIN2?FIN.cardAjustes():'');
 }
@@ -1098,7 +1099,7 @@ const FIN={
    lerTudo('fin_alocacoes','id,pagamento_id,cobranca_id,valor_centavos,estorno_id,criado_em'),lerTudo('fin_estornos'),lerTudo('fin_contratos'),lerTudo('fin_planos'),
    lerTudo('fin_plano_precos'),lerTudo('fin_responsaveis'),lerTudo('fin_contas'),lerTudo('fin_creditos_v','*','responsavel_id'),
    sb.from('fin_alertas').select('*').is('resolvido_em',null).order('id').then(r=>{if(r.error)throw r.error;return r.data}),lerTudo('fin_config','*','chave'),lerTudo('fin_pausas')]);
-  Object.assign(F$,{cob,pag,aloc,est,contr,planos,precos,resp,contas,cred,alertas,pausas,cfg:Object.fromEntries(cfg.map(x=>[x.chave,x.valor]))});FIN2=true;await Promise.all([FIN.carregaPrecos(),FIN.carregaIrmaos(),EXT.carrega()])},
+  Object.assign(F$,{cob,pag,aloc,est,contr,planos,precos,resp,contas,cred,alertas,pausas,cfg:Object.fromEntries(cfg.map(x=>[x.chave,x.valor]))});FIN2=true;await Promise.all([FIN.carregaPrecos(),FIN.carregaIrmaos(),EXT.carrega(),ASA.carrega()])},
  async recarrega(){try{await FIN.carrega()}catch(e){toast('⚠️ Não consegui atualizar o financeiro: '+(e.message||e))}render()},
  /* campos "de compatibilidade" na ficha (só para exibição; não são gravados – ver ser()) */
  deriva(){const ab=abertas();S.alunos.forEach(a=>{const k=contratoAtual(a.id);const mine=ab.filter(c=>c.aluno_id===a.id&&c.tipo==='mensalidade').sort((x,y)=>x.vencimento.localeCompare(y.vencimento));
@@ -1218,7 +1219,7 @@ const FIN={
  row(c,fam){const a=alunoDe(c.aluno_id)||{},r=respDe(c.responsavel_id)||{};const ab=+c.saldo_centavos>0&&['aberta','parcial','prevista'].includes(c.situacao);const fk=fam&&fam[c.responsavel_id+'|'+c.competencia];
   const ult=c.ultima_cobranca_em?`cobrado ${fmtDs(c.ultima_cobranca_em.slice(0,10))}`:'';
   return `<div class="row frow">${av(a.nome||r.nome)}<div class="grow" style="cursor:pointer" data-a="finHist|${c.id}"><div class="nm ell">${esc(a.nome||r.nome||'—')}</div><div class="sm ell">${c.tipo!=='mensalidade'?tipoNome(c.tipo)+' ':''}${compNome(c.competencia)} · vence ${fmtD(c.vencimento)}${ult?' · '+ult:''} · ${esc(r.nome||a.resp||'')} · ${esc(tNome(turma(a.turma)))}</div></div>
-  <div class="right">${sitTag(c)}<b title="saldo">${c$(ab?c.saldo_centavos:c.valor_final_centavos)}</b>${ab?`${fone(FIN.telDe(c))?`<button type="button" class="btn s wa" data-a="finWA|${c.id}|${FIN.modeloDe(c)}" aria-label="WhatsApp">${ic('wa')}</button>`:'<span class="sm">sem tel.</span>'}<button class="ib" title="Copiar mensagem" data-a="finCopiaMsg|${c.id}">${ic('copy')}</button>${pixPayload(1)?`<button class="ib" title="Copiar Pix" data-a="finCopiaPix|${c.id}">${ic('qr')}</button>`:''}${c.ultima_msg_estado==='whatsapp_aberto'&&!(c.ultima_cobranca_em||'').startsWith(HOJE)?`<button class="btn s g" data-a="finEnviei|${c.id}" title="Confirmar que a mensagem foi enviada">✓ Enviei</button>`:''}${fk&&fk.length>1&&fk[0].id===c.id?`<button class="btn s g" data-a="finFamilia|${c.responsavel_id}|${c.competencia}" title="Uma mensagem com todos os irmãos">👨‍👧 Família</button>`:''}<button class="btn s grn" data-a="finReceber|${c.id}">${ic('check')}Recebi</button>`:''}<button class="ib" title="Histórico" data-a="finHist|${c.id}">${ic('edit')}</button></div></div>`},
+  <div class="right">${sitTag(c)}<b title="saldo">${c$(ab?c.saldo_centavos:c.valor_final_centavos)}</b>${ab?`${fone(FIN.telDe(c))?`<button type="button" class="btn s wa" data-a="finWA|${c.id}|${FIN.modeloDe(c)}" aria-label="WhatsApp">${ic('wa')}</button>`:'<span class="sm">sem tel.</span>'}<button class="ib" title="Copiar mensagem" data-a="finCopiaMsg|${c.id}">${ic('copy')}</button>${pixPayload(1)?`<button class="ib" title="Copiar Pix" data-a="finCopiaPix|${c.id}">${ic('qr')}</button>`:''}${ASA.ligado()?`<button class="btn s ${ASA.linkDe(c.id)?'grn':'g'}" title="Link de pagamento Asaas (Pix, boleto ou cartão)" data-a="finAsaas|${c.id}">Asaas</button>`:''}${c.ultima_msg_estado==='whatsapp_aberto'&&!(c.ultima_cobranca_em||'').startsWith(HOJE)?`<button class="btn s g" data-a="finEnviei|${c.id}" title="Confirmar que a mensagem foi enviada">✓ Enviei</button>`:''}${fk&&fk.length>1&&fk[0].id===c.id?`<button class="btn s g" data-a="finFamilia|${c.responsavel_id}|${c.competencia}" title="Uma mensagem com todos os irmãos">👨‍👧 Família</button>`:''}<button class="btn s grn" data-a="finReceber|${c.id}">${ic('check')}Recebi</button>`:''}<button class="ib" title="Histórico" data-a="finHist|${c.id}">${ic('edit')}</button></div></div>`},
  familia(rid,comp){const cs=abertas().filter(c=>c.responsavel_id===rid&&c.competencia===comp);if(!cs.length)return;const r=respDe(rid)||{};const tot=cs.reduce((s,c)=>s+ +c.saldo_centavos,0);
   const lista=cs.map(c=>`• ${first(alunoDe(c.aluno_id)?.nome||'')} – ${tipoNome(c.tipo)} ${c$(c.saldo_centavos)} (vence ${fmtD(c.vencimento)})`).join('\n');
   const pl=pixPayload(tot/100);const m=fillMsg(S.config.msgs.irmaos||MSGF.irmaos,{responsavel:first(r.nome)||'',competencia:compNome(comp),lista,valor:c$(tot),pix:S.config.pix||'',pixcopia:pl?'\n\n📋 Pix copia e cola:\n'+pl:''});
@@ -2040,6 +2041,47 @@ Object.assign(A,{
  async extraAnexos(eid){if(!podeFin())return negar();try{const {data,error}=await sb.from('comprovantes').select('id').like('id','extra_'+eid+'_%');if(error)throw error;
   modal('Anexos (só administradores)',(data||[]).map(r=>`<div class="row"><div class="grow sm">${fmtD(new Date(+r.id.split('_').pop()||0).toISOString().slice(0,10))}</div><button class="btn s g" data-a="verComp|${r.id}">Abrir</button></div>`).join('')||'<div class="empty">Sem anexos</div>',null)}catch(e){toast(erroFin(e))}}
 });
+
+
+/* ================= ASAAS VINCULADO (20261220) =================
+   Tudo desligado por padrão. A chave de API e o token do webhook ficam só nos segredos da Edge Function (nunca aqui). */
+const ASA={links:[],ok:false,
+ cfg(){return (F$.cfg&&F$.cfg.integracao)||{}},
+ ligado(){const c=ASA.cfg();return FIN2&&podeFin()&&c.ativo===true&&c.emissao===true},
+ async carrega(){ASA.links=[];ASA.ok=false;if(!FIN2||!ASA.cfg().emissao)return;try{ASA.links=await rpc('fin_asaas_links_ativos')||[];ASA.ok=true}catch(e){}},
+ linkDe(cid){return ASA.links.find(l=>l.cobranca_id===cid)},
+ async chama(body){if(!USA_SB)throw new Error('sem servidor');const {data,error}=await sb.functions.invoke('asaas-cobrar',{body});
+  if(error){let j=null;try{j=await error.context.json()}catch(e){}const er=new Error((j&&j.msg)||error.message||'falha');er.cod=j&&j.erro;er.dados=j;throw er}return data},
+ msg(c,link,valor){const a=alunoDe(c.aluno_id)||{},r=respDe(c.responsavel_id)||{};
+  return `Olá, ${first(r.nome||a.resp||a.nome)}! Segue o link para pagamento ${c.tipo==='mensalidade'?'da mensalidade de '+compNome(c.competencia):'de '+tipoNome(c.tipo)} de ${first(a.nome||'')} (${c$(valor)}):\n${link}\nPelo link dá para pagar com Pix, boleto ou cartão. Qualquer dúvida é só chamar! 🎪`}
+};
+Object.assign(A,{
+ finAsaas(cid){if(!podeFin())return negar();const c=F$.cob.find(x=>x.id===cid);if(!c)return;if(!ASA.ligado()){toast('Asaas desligado em Ajustes');return}
+  const ac=+(((F$.tab||{}).itens||{}).acrescimo_cartao||{}).valor||750,s=+c.saldo_centavos,lk=ASA.linkDe(cid);
+  FIN.mod('Link de pagamento · Asaas',`${lk?`<div class="alert" style="display:block">Já existe um link ativo (${lk.forma==='cartao'?'cartão':'Pix/boleto'}, ${c$(lk.valor_centavos)}). Gerar outra forma cancela esse no Asaas.</div>`:''}
+   <p class="sm">Saldo da cobrança: <b>${c$(s)}</b>${ASA.cfg().ambiente!=='producao'?' · <span class="tag t-amb">sandbox (teste)</span>':''}</p>
+   ${FS('forma','Forma',[['pix_boleto',`Pix ou boleto · ${c$(s)}`],['cartao',`Cartão · ${c$(s+ac)} (inclui a taxa do cartão)`]],lk?lk.forma:'pix_boleto')}<div id="asaCpf"></div><div id="asaRes"></div>`,
+   (d,f)=>{const cpf=f.querySelector('[name=cpf]');const pre=cpf?ASA.salvaCpf(c.responsavel_id,cpf.value,f):Promise.resolve(true);
+    return pre.then(okc=>{if(!okc)return false;return ASA.chama({cobranca_id:cid,forma:d.forma}).then(r=>{ASA.carrega().then(()=>render());
+     const msg=ASA.msg(c,r.link,r.valor_centavos),wl=waLink(FIN.telDe(c),msg);
+     f.querySelector('#asaRes').innerHTML=`<div class="alert" style="display:block;border-color:var(--grn)"><b>Link ${r.repetido?'(o mesmo de antes)':'gerado'}:</b> <a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.link)}</a></div><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn s g" id="asaCopia">Copiar mensagem</button>${wl?`<a class="btn s wa" href="${esc(wl)}" target="_blank" rel="noopener">${ic('wa')} WhatsApp</a>`:''}</div>`;
+     f.querySelector('#asaCopia').onclick=()=>navigator.clipboard.writeText(msg).then(()=>toast('Mensagem copiada ✅'));return false})
+     .catch(e=>{if(e.cod==='SEM_CPF'){f.querySelector('#asaCpf').innerHTML=F('cpf',`CPF de ${esc((respDe(c.responsavel_id)||{}).nome||'responsável')} (o Asaas exige) *`,'','text','inputmode="numeric" autocomplete="off"');toast('Informe o CPF e toque em Gerar de novo');return false}
+      toast('⚠️ '+(e.message||'Falha no Asaas'));return false})})},'Gerar link')},
+ async asaasCfg(k,v){if(!podeFin())return negar();try{const atual=ASA.cfg();const p={ambiente:atual.ambiente||'sandbox',[k]:v};
+   const r=await rpc('fin_asaas_config_salvar',{p});F$.cfg.integracao={...atual,...r};await ASA.carrega();render();toast('Asaas: configuração salva')}catch(e){toast('⚠️ '+erroFin(e));render()}},
+ async asaasLote(){if(!podeFin())return negar();const comp=HOJE.slice(0,7);if(!confirm(`Gerar no Asaas os links (Pix/boleto) de todas as cobranças de ${compNome(comp)} com saldo e CPF do responsável?`))return;
+  try{const r=await ASA.chama({acao:'lote_mes',competencia:comp});await ASA.carrega();render();toast(`Asaas: ${r.gerados} link(s) gerado(s)${r.erros.length?` · ${r.erros.length} com problema`:''}`)}catch(e){toast('⚠️ '+(e.message||e))}}
+});
+ASA.salvaCpf=async(rid,cpf,f)=>{const d=String(cpf||'').replace(/\D/g,'');if(![11,14].includes(d.length)){erroCampo(f,'cpf','CPF com 11 dígitos (ou CNPJ com 14)');return false}
+ const r=respDe(rid)||{};try{await rpc('fin_salvar_responsavel',{p:{id:rid,nome:r.nome,tel:r.tel||'',email:r.email||'',documento:d,forma_preferida:r.forma_preferida||'',obs:r.obs||''}});r.documento=d;const bx=f.querySelector('#asaCpf');if(bx)bx.innerHTML='';f.querySelectorAll('.erro,.erroCampo,.err').forEach(e=>{if(!e.closest('#asaRes'))e.remove()});return true}catch(e){toast('⚠️ '+erroFin(e));return false}};
+function cardAsaas(){if(!FIN2||!podeFin())return'';const c=ASA.cfg();const sw=(k,t,sub)=>`<label class="chk" style="align-items:flex-start"><input type="checkbox" ${c[k]?'checked':''} onchange="A.asaasCfg('${k}',this.checked)"><span><b>${t}</b><br><span class="sm">${sub}</span></span></label>`;
+ return `<div class="card mt" id="cardAsaas"><h2>Asaas <span class="tag ${c.ambiente==='producao'?'t-grn':'t-amb'}">${c.ambiente==='producao'?'produção':'sandbox (teste)'}</span></h2>
+  <p class="sm" style="margin:0 0 8px">A chave de API e o token ficam guardados no servidor (Supabase), nunca no app. O Pix da InfinitePay continua funcionando igual.</p>
+  ${sw('ativo','Baixa automática','Quando o responsável paga pelo Asaas, o sistema dá baixa sozinho na cobrança certa.')}
+  ${sw('emissao','Gerar links de pagamento','Botão "Asaas" em cada cobrança: link com Pix, boleto ou cartão (cartão inclui a taxa).')}
+  ${sw('cobranca_auto','Cobrança automática do mês','Gera sozinho os links de todas as mensalidades do mês. Desligado = só quando alguém pedir.')}
+  ${c.emissao?`<div style="margin-top:8px"><button type="button" class="btn s g" data-a="asaasLote">Gerar agora os links de ${compNome(HOJE.slice(0,7))}</button> <span class="sm">${ASA.links.length} link(s) ativo(s)</span></div>`:''}</div>`}
 
 </script>
 </body>

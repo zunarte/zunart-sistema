@@ -1,0 +1,51 @@
+services:
+  backup:
+    image: supabase/postgres:17.6.1.166
+    container_name: zunart-backup
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    environment:
+      DBPASS: ${DBPASS}
+      TZ: America/Sao_Paulo
+      MANTER_DIAS: "30"
+    volumes:
+      - /volume2/docker/zunart-backups:/backups
+    entrypoint: ["/bin/sh","-c"]
+    command:
+      - |
+        set -u
+        if [ -z "$${DBPASS:-}" ]; then echo "SEM SENHA: preencher DBPASS"; sleep 3600; exit 1; fi
+        export PGPASSWORD="$$DBPASS"
+        U=postgres.sdqnclhpxkymdkkkuaqa
+        faz_backup() {
+          TS=$$(date +%Y%m%d-%H%M)
+          H=""
+          for h in aws-1-sa-east-1.pooler.supabase.com aws-0-sa-east-1.pooler.supabase.com; do
+            if psql "host=$$h port=5432 user=$$U dbname=postgres sslmode=require" -tAc "select 1" >/dev/null 2>/tmp/err; then H=$$h; break; fi
+          done
+          [ -z "$$H" ] && { echo "$$(date) NAO CONECTOU: $$(head -c 200 /tmp/err)"; return 1; }
+          C="host=$$H port=5432 user=$$U dbname=postgres sslmode=require"
+          pg_dump "$$C" -Fc -f /backups/zunart-$$TS.dump.tmp || { rm -f /backups/zunart-$$TS.dump.tmp; echo "$$(date) DUMP FALHOU"; return 1; }
+          pg_restore -l /backups/zunart-$$TS.dump.tmp >/dev/null || { echo "$$(date) DUMP CORROMPIDO"; return 1; }
+          mv /backups/zunart-$$TS.dump.tmp /backups/zunart-$$TS.dump
+          pg_dump "$$C" --schema-only -f /backups/zunart-$$TS-schema.sql
+          {
+            psql "$$C" -tAc "select 'public.'||relname||'='||n_live_tup from pg_stat_user_tables where schemaname='public' order by 1"
+            psql "$$C" -tAc "select 'auth.users='||count(*) from auth.users"
+            psql "$$C" -tAc "select 'dados.'||tabela||'='||count(*) from public.dados group by tabela order by 1"
+            psql "$$C" -tAc "select 'fin_resultado_mes='||public.fin_resultado_mes(to_char(now(),'YYYY-MM'))::text" 2>/dev/null
+          } > /backups/zunart-$$TS-contagens.txt
+          echo "$$(date) OK zunart-$$TS.dump ($$(du -h /backups/zunart-$$TS.dump | cut -f1)) via $$H"
+          date > /backups/ULTIMO-BACKUP-OK.txt; echo "zunart-$$TS.dump" >> /backups/ULTIMO-BACKUP-OK.txt
+          find /backups -maxdepth 1 -name 'zunart-2*' -mtime +$${MANTER_DIAS} -print -delete
+          return 0
+        }
+        while true; do
+          ok=0
+          for t in 1 2 3; do faz_backup && { ok=1; break; }; echo "tentativa $$t falhou, nova em 30 min"; sleep 1800; done
+          [ $$ok = 0 ] && date > /backups/ULTIMO-BACKUP-FALHOU.txt
+          espera=$$(date +"%H %M %S" | awk '{s=(3*3600-($$1*3600+$$2*60+$$3)+86400)%86400; if(s<60)s=86400; print s}')
+          case "$$espera" in ''|*[!0-9]*) espera=86400;; esac
+          echo "próximo backup em $$espera s (03:00)"; sleep $$espera
+        done
