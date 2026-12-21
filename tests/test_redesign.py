@@ -17,7 +17,9 @@ class _Q(http.server.SimpleHTTPRequestHandler):
 _srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(_Q, directory=ROOT)); threading.Thread(target=_srv.serve_forever, daemon=True).start()
 URL = f'http://127.0.0.1:{_srv.server_port}/index.html'
 MOCK = open(os.path.join(ROOT, 'tests', 'mock-supabase.js'), encoding='utf-8').read(); FIX = open(os.path.join(ROOT, 'tests', 'fixtures.js'), encoding='utf-8').read()
-def _abre(pw, email='admin@teste.local', vp=(1280, 900), hora='2026-12-15T12:00:00-03:00', pre=''):
+# 16-7 · calendário coerente com o relógio (15/12/2026): turmas fictícias t1/t2 de 2026 (ver tests/test_app.py)
+def _abre(pw, email='admin@teste.local', vp=(1280, 900), hora='2026-12-15T12:00:00-03:00', pre='', ano_turmas='2026'):
+    if ano_turmas: pre = f"window.__FIX.dados.forEach(r=>{{if(r.tabela==='turmas'&&['t1','t2'].includes(r.id))r.dados.ano={json.dumps(ano_turmas)}}});" + pre
     b = pw.chromium.launch(); ctx = b.new_context(viewport={'width': vp[0], 'height': vp[1]}, has_touch=vp[0] < 1100)
     p = ctx.new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.clock.install(time=hora)
     p.route(re.compile(r'.*supabase-js.*'), lambda r: r.fulfill(status=200, content_type='application/javascript', body=MOCK))
@@ -52,7 +54,7 @@ def main():
         ok('início: chamada pendente conta 1 (aula 16:10 já passou)', ev("chamadasPend().length") == 1)
         p.click('main .chipk:has-text("chamadas pendentes")'); tick()
         ok('indicador abre a lista filtrada (chamadas pendentes)', 'Chamadas pendentes' in tx(p) and 'Fazer chamada' in tx(p))
-        ev('closeM()'); p.click('main .chipk:has-text("vagas disponíveis")'); tick()
+        ev('closeM()'); p.click('main .chipk:has-text("vagas 1x em")'); tick()
         ok('indicador de vagas abre turmas com vaga + matricular', 'Matricular' in tx(p))
         ev('closeM()')
         # atalhos

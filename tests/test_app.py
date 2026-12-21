@@ -20,7 +20,11 @@ RES=[]
 def ok(nome,cond,extra=''):
     RES.append((nome,bool(cond),extra));print(('PASSOU ' if cond else 'FALHOU ')+nome+(' · '+str(extra) if extra and not cond else ''))
 
-def abre(pw,email='admin@teste.local',vp=(1280,900),hora='2026-12-15T12:00:00-03:00',pre=''):
+# 16-7 · calendário de teste coerente: o relógio é 15/12/2026, então as turmas fictícias t1/t2 são de 2026 (antes eram 2027 e só
+# apareciam na agenda de dezembro por causa da regra antiga que "emprestava" turmas de outro ano — o defeito da auditoria P1.4).
+# Suítes que testam a virada para 2027 passam ano_turmas=None (turmas de 2027 com relógio em 2026).
+def abre(pw,email='admin@teste.local',vp=(1280,900),hora='2026-12-15T12:00:00-03:00',pre='',ano_turmas='2026'):
+    if ano_turmas: pre=f"window.__FIX.dados.forEach(r=>{{if(r.tabela==='turmas'&&['t1','t2'].includes(r.id))r.dados.ano={json.dumps(ano_turmas)}}});"+pre
     b=pw.chromium.launch();ctx=b.new_context(viewport={'width':vp[0],'height':vp[1]})
     p=ctx.new_page();errs=[];p.on('pageerror',lambda e:errs.append(str(e)))
     p.clock.install(time=hora)
@@ -296,7 +300,7 @@ with sync_playwright() as pw:
     k0=ev(p,"Object.keys(S.config.msgs)[0]")
     p.fill('#cfg [name=valorPadrao]','175');p.fill('#cfg [name=pix]','nova@pix.local')
     p.fill(f'#cfg [name=m_{k0}]','Oi! Pix: nova@pix.local obrigado')
-    p.click('#cfg button:has-text("Salvar ajustes")');tick(p,800)
+    p.click('#cfg button:has-text("Salvar escola e mensagens")');tick(p,800)   # 16-7: Salvar identificado por seção
     cfg={r['id']:r['dados'] for r in ev(p,"__mock.db.dados.filter(r=>r.tabela==='config')")}
     ok('admin: altera mensalidade padrão e chave Pix no banco',cfg.get('valorPadrao')==175 and cfg.get('pix')=='nova@pix.local',{k:cfg.get(k) for k in ('valorPadrao','pix')})
     ok('admin: mensagem com a chave escrita é salva com {pix}','nova@pix.local' not in json.dumps(cfg.get('msgs')) and '{pix}' in cfg['msgs'][k0],cfg.get('msgs',{}).get(k0))

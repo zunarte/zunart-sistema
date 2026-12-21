@@ -57,7 +57,9 @@ def main():
         ok('grade de outro ano não mexe nas turmas antigas', ev("S.turmas.filter(t=>t.ano==='2027').length") == 2)
         # isolamento por ano na agenda/início
         ok('agenda 2028: só turmas de 2028 (oficial é estrita)', ev("aulasDe('2028-02-08').every(x=>x.t.ano==='2028')") and ev("aulasDe('2028-02-08').length") == 5)
-        ok('agenda 2026: turmas antigas continuam (sem grade de 2026, compatível)', ev("aulasDe('2026-12-14').some(x=>x.t.id==='t1')") and not ev("aulasDe('2026-12-14').some(x=>x.t.ano==='2028')"))
+        # 16-7 (auditoria P1.4): a data real manda. Em dezembro/2026 a agenda NÃO mostra turmas de 2027 (antes "emprestava" turmas de outro ano)
+        ok('agenda 2026: sem turmas de 2026, a agenda de dezembro NÃO inventa aulas de 2027/2028', not ev("aulasDe('2026-12-14').some(x=>x.t.ano==='2027'||x.t.ano==='2028')"), ev("aulasDe('2026-12-14').map(x=>x.t.id+':'+x.t.ano)"))
+        ok('agenda 2026: próxima aula aponta para a grade futura (2027), sem dizer que é hoje', (ev("(proximaAula()||{}).d") or '') >= '2027-01-01', ev("proximaAula()&&proximaAula().d"))
         # vagas por sessão: 1x escolhe o dia, 2x só com vaga nos dois
         tid = ev("S.turmas.find(t=>t.id==='g2028-aa-1810').id")
         ev(f"for(let i=0;i<12;i++)S.alunos.push({{id:'q'+i,nome:'Quarta '+i,turma:'{tid}',ativo:true,freq:1,dia1x:'qua',desde:'2026-01-01'}})")
@@ -84,11 +86,13 @@ def main():
         ev('closeM()')
         # avulsa + chamada da data
         # regra da auditoria: a data precisa ser do ano da turma (fixture t2 é '2027' rodando em 2026) e a residência precisa ser confirmada
+        ev("A.novaAvulsa({turma:'t2',data:'2026-12-15'})"); tick()
+        # 16-7: com a data em 2026, a turma de 2027 nem é oferecida (antes era oferecida e recusada ao salvar)
+        ok('avulsa: data fora do ano da turma → turma de 2027 não é oferecida para aula em 2026', p.locator("#ov [name=turma] option[value='t2']").count() == 0 and ev("(S.avulsas||[]).length") == 0)
+        ev("closeM();turma('t2').ano='2026'")
         ev("A.novaAvulsa({turma:'t2',data:'2026-12-15'})"); tick(); p.fill('#ov [name=nome]', 'Visitante Ficticio'); p.fill('#ov [name=cidade]', 'Outra'); clk(p); tick(300)
         ok('avulsa: sem cidade-base configurada, exige confirmar que mora fora', 'mora fora' in tx(p) and ev("(S.avulsas||[]).length") == 0)
-        p.check('#ov [name=nao_residente]'); clk(p); tick(300)
-        ok('avulsa: data fora do ano da turma recusada', 'ano da turma' in tx(p) and ev("(S.avulsas||[]).length") == 0)
-        ev("closeM();turma('t2').ano='2026'")
+        ev("closeM()")
         ev("A.novaAvulsa({turma:'t2',data:'2026-12-15'})"); tick(); p.fill('#ov [name=nome]', 'Visitante Ficticio'); p.fill('#ov [name=cidade]', 'Outra'); p.check('#ov [name=nao_residente]'); clk(p); tick(500)
         ok('aula avulsa salva sem criar aluno', ev("(S.avulsas||[]).length") == 1 and not ev("S.alunos.some(a=>a.nome==='Visitante Ficticio')"))
         ev("location.hash='funil'"); tick(); ev("A.setTab('funil','avulsa')"); tick()
@@ -109,7 +113,9 @@ def main():
         # trancamento (modo atual, sem financeiro novo)
         ev("A.trancar('a3')"); tick(); clk(p); tick(600)
         ok('trancado: marcado na ficha e continua ocupando a vaga', ev("trancado(S.alunos.find(a=>a.id==='a3'))") and ev("S.alunos.find(a=>a.id==='a3').ativo") is True)
-        ok('trancado não aparece na chamada (aviso de vaga reservada)', (ev("A.chamada('t2','2026-12-17')"), tick(), 'Carla' not in tx(p) and 'trancado' in tx(p))[2])
+        # 16-7: t2 é de 2027 e a aula é de 2026 → primeiro o aviso "Chamada fora do ano" (sem lista de presença); só segue confirmando
+        ok('chamada fora do ano: avisa antes e não mostra a lista de presença', (ev("A.chamada('t2','2026-12-17')"), tick(), 'Chamada fora do ano' in tx(p) and p.locator('#ov .tb').count() == 0)[2])
+        ok('trancado não aparece na chamada (aviso de vaga reservada)', (ev("closeM();A.chamadaFora('t2','2026-12-17')"), tick(), 'Carla' not in tx(p) and 'trancado' in tx(p))[2])
         ev('closeM()')
         # vencimento em dia útil (mesma regra do banco)
         ev("S.config.calendario=[{id:'f',tipo:'feriado',data:'2027-01-01',titulo:'x'}]")
