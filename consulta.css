@@ -1,0 +1,20 @@
+#load.consulta-screen{display:block;position:fixed;inset:0;overflow:auto;background:#f7f5fb;color:#252038;z-index:1200;padding:clamp(12px,3vw,32px);text-align:left}
+.consult-wrap{max-width:900px;margin:auto}
+.consult-head{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.consult-head h1{margin:4px 0;font-size:clamp(28px,6vw,40px);line-height:1.1}
+.consult-head small{color:#5b3df5;font-weight:800;letter-spacing:.08em}
+.consult-head p{margin:8px 0;color:#60576d}
+.consult-buttons{display:flex;flex-wrap:wrap;gap:7px;justify-content:flex-end}
+.consult-buttons button,.consult-tabs button{min-height:44px}
+.consult-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.consult-tabs button{border:1px solid #ddd4f1;background:white;color:#39286b;border-radius:12px;font-weight:800;padding:8px}
+.consult-tabs button[aria-pressed=true]{background:#5b3df5;border-color:#5b3df5;color:white}
+.consult-panel{background:white;border:1px solid #e1dbeb;border-radius:18px;padding:clamp(12px,3vw,20px)}
+.consult-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px}
+.consult-filter input,.consult-filter select{min-height:46px;width:100%;font-size:16px;padding:8px;border:1px solid #cfc7de;border-radius:10px;background:#fff;color:#252038}
+.consult-row{background:#faf9fd;border:1px solid #e8e3f0;border-radius:11px;padding:11px;margin:7px 0;overflow-wrap:anywhere}
+.consult-row strong,.consult-row span,.consult-row small{display:block;margin:2px 0}
+.consult-muted,.consult-row small{color:#60576d}
+.consult-att{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #e8e3f0;padding:7px 0}
+.consult-att b{color:#39286b;white-space:nowrap}
+@media(max-width:450px){.consult-head{flex-wrap:wrap}.consult-buttons{justify-content:flex-start}}

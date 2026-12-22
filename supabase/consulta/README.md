@@ -1,0 +1,15 @@
+# Perfil professora — consulta (rascunho)
+Escopo acordado: visualizar nome de alunos, turma, situação ativa/inativa e chamadas já registradas (presente/falta/justificada). Não exibir contato, responsável, nascimentos, saúde, motivos, fotos, registros financeiros, documentos, experimental ou cadastros de avulsas. Nenhuma gravação. O login é o mesmo do Zunart, com senha pessoal definida pelo e-mail de convite/recuperação e revogação individual por UUID.
+
+**Produção intocada.** O perfil equipe antigo não serve: permite alterações e recebe fichas JSONB. O novo consultor não é cadastrado em public.equipe. RPC invoker em public chama leitura em schema privado, com checagem de auth.uid e lista explícita de campos; nenhum dado da escola neste arquivo.
+
+## Antes de autorizar
+1. Confirmar projeto Zunart, ref sdqnclhpxkymdkkkuaqa, com administrador logado. Executar somente 00-auditoria-somente-leitura.sql, confrontar políticas, grants e funções com a base revisada. Se houver divergência ou outras RPCs acessíveis, parar. A auditoria não consulta alunos.
+2. Confirmar backup/restauração ou autorização específica do responsável para implantação aditiva; não aplicar migrations financeiras, de nota, grade ou outras pendentes. 01 cria schema e funções; revoga TRUNCATE de logins comuns nas 4 tabelas e execução da manutenção antiga limpar_log (não chamada pelo app; preserve proprietário/serviço). Não altera fichas nem apaga log. Confirmar a operação de manutenção atual antes.
+3. Depois de autorização, publicar frontend e SQL coordenadamente, validar a API em teste isolado e produção apenas com leitura. Conferir que o e-mail destinatário não existe em equipe; se já existir, suspender e revisar. Criar/invitar a conta de auth somente depois de validar permissões; registrar o UUID real com o nome autorizado em zunart_consulta.perfis. Não colocar e-mail, UID ou senha no repositório. A conta não deve ser membro da equipe antiga. Se envio de convite não estiver configurado ou exceder limite, não prometer recebimento; orientar recuperação/ativação segura.
+4. Para revogar: administrador põe ativo=false no perfil identificado por UUID. RPC passa a negar, mesmo com sessão existente. Nenhuma alteração precisa ser revertida nos dados dos alunos. Se a interface for retirada, versão anterior não abre conta sem equipe. Registrar grants anteriores antes de qualquer rollback de privilégios; não restaurar automaticamente grants excessivos.
+
+## Testes desta revisão
+- PGlite (PostgreSQL isolado, dados inventados): consulta, ausência de campos privados, leitura direta zero, nenhum INSERT/UPDATE/DELETE/TRUNCATE/log, negação de anônimo/externo/inativo, administrador preservado, sobreposição de equipe recusada.
+- Chromium real com Supabase simulado (390/820/1280): login, apenas dois menus, busca, chamada, nomes e estados, sem requisição de dados brutos.
+- Não testados: configuração real de e-mail/convite, permissões atuais pós-15/12 e iPad real. Não declarar conta criada antes de verificar.
