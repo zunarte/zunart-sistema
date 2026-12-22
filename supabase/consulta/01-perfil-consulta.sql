@@ -14,12 +14,13 @@ begin
    and (coalesce(qual,'')||coalesce(with_check,'')) !~ 'sou_(membro|admin)') then
    raise exception 'Política sem verificação de membro: revisar antes.';
  end if;
- if exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
-  where n.nspname='public' and p.prorettype<>'trigger'::regtype
-   and not exists(select 1 from pg_depend d where d.classid='pg_proc'::regclass and d.objid=p.oid and d.deptype='e')
-   and p.proname not in ('sou_membro','sou_admin','meu_email','tabela_restrita','limpar_log')
-   and has_function_privilege('authenticated',p.oid,'EXECUTE')) then
-  raise exception 'RPC privilegiada adicional: revisar acesso antes de criar consultor.';
+ -- Fingerprint das 88 rotinas que a role authenticated consegue chamar,
+ -- conferido na produção e reconstruído com as seis migrações versionadas.
+ if (select md5(string_agg(p.proname||chr(40)||pg_get_function_identity_arguments(p.oid)||chr(41)||chr(61)||md5(regexp_replace(trim(p.prosrc),'[[:space:]]+',' ','g')),chr(44) order by p.proname,pg_get_function_identity_arguments(p.oid))) from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='public' and p.prorettype<>'trigger'::regtype and has_function_privilege('authenticated',p.oid,'EXECUTE') and not exists(select 1 from pg_depend d where d.classid='pg_proc'::regclass and d.objid=p.oid and d.deptype='e')) is distinct from 'e6ba7d81855739fad8375388dcaa0216' then
+  raise exception 'Rotinas diferentes da base auditada: revisar antes de criar consultor.';
+ end if;
+ if exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind in ('r','p') and not c.relrowsecurity and has_table_privilege('authenticated',c.oid,'SELECT')) or exists(select 1 from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relkind='v' and has_table_privilege('authenticated',c.oid,'SELECT') and not coalesce(c.reloptions @> array['security_invoker=true'],false)) then
+  raise exception 'Tabela ou visão fora da proteção de linha: revisar.';
  end if;
 end $$;
 -- A função de manutenção antiga não é chamada pelo app. Apenas o dono do
