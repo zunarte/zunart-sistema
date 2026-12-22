@@ -1,0 +1,12 @@
+/* Proteção visual contra olhares próximos; não é autorização de acesso. */
+.olho-privacidade{min-width:42px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.olho-privacidade svg{width:21px;height:21px;display:block}
+html[data-discreto="sim"] .olho-privacidade{color:var(--pri,#7859a9);outline:1px solid currentColor}
+html[data-discreto="sim"] [data-discreto-valor]{font-size:0!important;line-height:inherit;user-select:none!important}
+html[data-discreto="sim"] [data-discreto-valor]::after{content:"••••";font-size:var(--discreto-tam,1rem);font-weight:inherit;white-space:nowrap}
+html[data-discreto="sim"] [data-discreto-campo]{visibility:hidden!important}
+html[data-discreto="sim"] [data-discreto-bloco]{position:relative;min-height:2.3em}
+html[data-discreto="sim"] [data-discreto-bloco]::after{content:"•••• · oculto";position:absolute;bottom:.25em;left:.5em;pointer-events:none;font-size:.9rem;color:var(--muted,#888)}
+/* Recibos, QR e outras prévias em imagens não são seguros para mostrar nesse modo. */
+html[data-discreto="sim"] #ov :is(img,canvas,textarea,[aria-label="QR Code Pix"]){visibility:hidden!important}
+html[data-discreto="sim"] #ov textarea{pointer-events:none}
